@@ -1,0 +1,7 @@
+/.direnv/
+/result
+/result-*
+
+# Written by Herdr when checking a mod.
+/mods/*/gpui-kit.d.ts
+/mods/*/jsconfig.json
