@@ -1,4 +1,4 @@
-name: Lint / Commits
+name: Lint / JavaScript
 
 on:
   push:
@@ -14,16 +14,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint-commits:
-    runs-on: ubuntu-latest
+  lint-javascript:
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa  # v23
-      - name: Check incoming commit messages
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: nix develop .#ci --command just lint-commits "$BASE_SHA" "$HEAD_SHA"
+      - run: nix develop .#ci --command just lint-js

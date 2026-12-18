@@ -1,4 +1,4 @@
-name: Check
+name: Lint / Markdown
 
 on:
   push:
@@ -14,11 +14,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  lint-markdown:
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa  # v23
-      - run: nix develop .#ci --command just check
+      - run: nix develop .#ci --command just lint-markdown
