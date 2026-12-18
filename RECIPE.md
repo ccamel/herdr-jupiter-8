@@ -64,3 +64,11 @@ Preserve `sidebar`, `sheet-left-margin`, `main`, `panel`, `panel-body`, `files`,
 - With the sidebar expanded, use both fader endpoints and confirm widths of 160px and 480px and that the thumb tracks the actual width. Collapse to a rail and hide the sidebar in turn: the fader is disabled and reads `RAIL` and `HIDDEN` respectively. Restore using the existing sidebar control.
 - Trigger working and blocked OSC 7501 states in an agent terminal, for example `\e]7501;state=working:app=claude-code\a` and `\e]7501;state=blocked:app=claude-code\a`; observe the correct status text and orange/red colors. Use real agent state transitions to see done in green and idle in dim gray, including the normal done-to-idle change when looked at.
 - At a narrow window width, scroll the strip to reach every control. Confirm terminal panes remain usable and capture both the root screenshot and Settings preview from the actual build.
+
+## Development
+
+Run `nix develop` on Linux or Apple Silicon macOS for the development tools and language servers, or `direnv allow` if you use direnv with nix-direnv. Run `just` to list recipes.
+
+- `just check` runs the same static checks as GitHub Actions. `just fmt` formats the flake and justfile.
+- `just test` checks both mods with your installed `herdr-app` and generates local type declarations for the editor. From WSL, use `just test herdr-app.exe` when the Windows executable is on `PATH`.
+- `just lint-commits` checks commit messages; pass a base and head to limit the range, as CI does. Use Gitmoji shortcodes and sentence case, for example `:wrench: Add developer checks`.
