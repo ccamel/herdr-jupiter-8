@@ -69,6 +69,7 @@ Preserve `sidebar`, `sheet-left-margin`, `main`, `panel`, `panel-body`, `files`,
 
 Run `nix develop` on Linux or Apple Silicon macOS for the development tools and language servers, or `direnv allow` if you use direnv with nix-direnv. Run `just` to list recipes.
 
-- `just check` runs the same static checks as GitHub Actions. `just fmt` formats the flake and justfile.
+- `just lint` runs all linters, including commitlint. Use `just check` to run only the file linters.
+- `just fmt` runs `just fmt-nix` and `just fmt-just` to format the flake and justfile.
 - `just test` checks both mods with your installed `herdr-app` and generates local type declarations for the editor. From WSL, use `just test herdr-app.exe` when the Windows executable is on `PATH`.
 - `just lint-commits` checks commit messages; pass a base and head to limit the range, as CI does. Use Gitmoji shortcodes and sentence case, for example `:wrench: Add developer checks`.

@@ -4,12 +4,21 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-# Run the same static checks as CI.
-check: lint-editorconfig lint-nix lint-just lint-js lint-data lint-markdown lint-yaml lint-shell lint-actions
+# Run all file linters without checking commit history.
+check: lint-editorconfig lint-nix lint-just lint-js lint-json lint-svg lint-markdown lint-yaml lint-shell lint-actions
+
+# Run all linters, including commit messages.
+lint: check lint-commits
 
 # Format Nix and Just files.
-fmt:
+fmt: fmt-nix fmt-just
+
+# Format the Nix flake.
+fmt-nix:
     nixfmt flake.nix
+
+# Format the justfile.
+fmt-just:
     just --unstable --fmt
 
 # Validate both mods with the installed Herdr app.
@@ -21,20 +30,27 @@ test $herdr_app="herdr-app":
 lint-commits $from="" $to="HEAD":
     if [[ -z "$from" || "$from" =~ ^0+$ ]]; then commitlint --to "$to"; else commitlint --from "$from" --to "$to"; fi
 
+# Check repository files against EditorConfig.
 lint-editorconfig:
-    git ls-files -z --cached --others --exclude-standard --deduplicate | xargs -0 editorconfig-checker
+    git ls-files -z --cached --others --exclude-standard --deduplicate \
+        | while IFS= read -r -d '' file; do if [[ -f "$file" ]]; then printf '%s\0' "$file"; fi; done \
+        | xargs -0 editorconfig-checker --
 
+# Check Nix formatting and lint the flake.
 lint-nix:
     nixfmt --check flake.nix
     statix check flake.nix
 
+# Check justfile formatting.
 lint-just:
     just --unstable --fmt --check
 
+# Lint the Herdr mods and commitlint configuration.
 lint-js:
     oxlint --deny-warnings --ignore-path .gitignore mods commitlint.config.mjs
 
-lint-data:
+# Validate the lock file, layouts and mod manifests as JSON objects.
+lint-json:
     #!/usr/bin/env bash
     set -euo pipefail
     for file in flake.lock layouts/*.json mods/*/mod.json; do
@@ -43,16 +59,23 @@ lint-data:
             exit 1
         fi
     done
+
+# Check layout preview SVGs for well-formed XML.
+lint-svg:
     xmllint --noout layouts/*.svg
 
+# Lint Markdown documentation.
 lint-markdown:
     markdownlint-cli2 '**/*.md' '#.direnv'
 
+# Lint YAML files.
 lint-yaml:
     yamllint --strict .
 
+# Lint the direnv shell script.
 lint-shell:
     shellcheck .envrc
 
+# Lint GitHub Actions workflows.
 lint-actions:
     actionlint
