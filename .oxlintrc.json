@@ -1,0 +1,8 @@
+{
+  "globals": {
+    "localStorage": "readonly"
+  },
+  "rules": {
+    "no-undef": "error"
+  }
+}
