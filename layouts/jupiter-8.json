@@ -236,7 +236,7 @@
       "id": "jupiter-controls",
       "type": "block",
       "size": {
-        "px": 258
+        "px": 296
       },
       "content": {
         "mod": "jupiter-8-panel"
@@ -491,7 +491,7 @@
       "id": "keybed",
       "type": "block",
       "size": {
-        "px": 102
+        "px": 166
       },
       "content": {
         "mod": "jupiter-8-panel",

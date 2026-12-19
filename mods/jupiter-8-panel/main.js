@@ -5,6 +5,10 @@ import { deck } from './deck.js';
 import { keyboard, voices } from './navigation.js';
 
 const resize = (id, px) => run('layout.resize', { id, px });
+const sizeInstrument = studio => {
+  resize('jupiter-controls', studio ? 40 : 296);
+  resize('keybed', studio ? 36 : 166);
+};
 const select = (mode, item) => {
   if (mode === 'voices') run('agent.focus', { terminal: item.address });
   else run(mode === 'tabs' ? 'tab.select' : 'space.select', { id: item.id });
@@ -17,29 +21,53 @@ const save = (key, value) => setShared(`jupiter8.${key}`, value);
 function model(view) {
   const root = layout(), workspace = child(root, 'workspace');
   const sidebar = child(workspace, 'sidebar'), voiceNode = child(workspace, 'voice-assign');
-  const studio = child(root, 'jupiter-controls')?.size?.px === 54;
+  const panel = child(child(child(child(workspace, 'work'), 'work-body'), 'sheet'), 'panel');
+  const keybed = child(root, 'keybed');
+  const studio = child(root, 'jupiter-controls')?.size?.px < 100;
   const allSpaces = spaces(), space = allSpaces.find(s => s.active);
   const tabs = space?.tabs ?? [], tab = tabs.find(t => t.active);
   const list = agents(), active = list.find(a => a.focused);
   const filter = read('filter') ?? 'all', mode = read('mode') ?? 'tabs';
   const filtered = filter === 'all' ? list : list.filter(a => a.status === filter);
   const voiceBank = bank(filtered, read('voices'));
-  const keys = mode === 'voices' ? voiceBank : bank(mode === 'spaces' ? allSpaces : tabs, read(mode));
+  const targets = mode === 'voices' ? filtered : mode === 'spaces' ? allSpaces : tabs;
+  const keys = mode === 'voices' ? voiceBank : bank(targets, read(mode));
+  const keyTargets = keys.index + 1 === keys.count ? keys.page : targets.slice(keys.index * 8, keys.index * 8 + 16);
   const browse = (kind, index) => save(kind, (kind === 'voices' ? voiceBank : keys).at(index));
   const filterBy = status => { save('voices', null); save('filter', status); };
   const keyMode = name => save('mode', name);
+  // Remember only what Fold hid. Native panel sizes and the active file view stay intact.
+  const folded = read('folded');
+  const fold = () => {
+    if (folded) {
+      for (const id of folded) {
+        if (id === 'voice-assign' && view.width < 1000) view.autoFolded = true;
+        else run('layout.show', {id});
+      }
+      if (view.autoFolded && view.width >= 1000) {
+        run('layout.show', {id: 'voice-assign'});
+        view.autoFolded = false;
+      }
+      save('folded', null);
+    } else {
+      const visible = [sidebar, panel, voiceNode, keybed].filter(node => node && !node.hidden);
+      save('folded', visible.map(node => node.id));
+      for (const node of visible) run('layout.hide', {id: node.id});
+    }
+  };
   const toggle = () => {
     view.drag = null;
     view.turn = null;
-    resize('jupiter-controls', studio ? 258 : 54);
-    resize('keybed', studio ? 102 : 44);
+    if (folded) fold();
+    sizeInstrument(!studio);
   };
+  const toggleSpaces = () => run('layout.toggle', {id: 'sidebar'});
   const toggleVoices = () => {
     if (view.width < 1000 && voiceNode?.hidden) {
       openOverlay({mod: 'jupiter-8-panel', kind: 'dialog', width: 300, height: 475, props: {part: 'voices'}});
     } else run('layout.toggle', {id: 'voice-assign'});
   };
-  const currentPanes = view.part === 'deck' ? panes().filter(p => p.tab === tab?.id) : [];
+  const currentPanes = view.part !== 'voices' ? panes().filter(p => p.tab === tab?.id) : [];
   const move = direction => {
     if (!filtered.length || (filtered.length === 1 && filtered[0].focused)) return null;
     const i = filtered.indexOf(active);
@@ -54,7 +82,8 @@ function model(view) {
     cx.notify();
   };
   return { space, spaces: allSpaces, tabs, tab, panes: currentPanes, agents: list, filtered, active, counts,
-    studio, voiceNode, sidebar, voices: voiceBank, keys, mode, filter, browse, select, keyMode, toggle, toggleVoices,
+    studio, voiceNode, sidebar, panel, voices: voiceBank, keys, keyTargets, mode, filter, browse, select, keyMode,
+    toggle, toggleVoices, toggleSpaces, fold, folded,
     filterBy, nextFilter: () => filterBy(cycle(filters, filter)), resize, older: step(-1), newer: step(1),
     prevVoice: move(-1), nextVoice: move(1),
     focusPane: index => run('pane.focus', {pane: currentPanes[index].pane}),
@@ -82,13 +111,15 @@ export default class JupiterPanel extends View {
     const m = model(this);
     if (command === 'mode') m.toggle();
     else if (command === 'voices') m.toggleVoices();
+    else if (command === 'spaces') m.toggleSpaces();
+    else if (command === 'fold') m.fold();
     else if (command === 'filter') m.nextFilter();
     else if (command === 'keys') m.keyMode(cycle(modes, m.mode));
     else if (command === 'previous') m.prevVoice?.();
     else if (command === 'next') m.nextVoice?.();
     else if (command === 'pane') m.nextPane?.();
-    else if (/^key-[1-8]$/.test(command)) {
-      const item = m.keys.page[Number(command[4]) - 1];
+    else if (/^key-([1-9]|1[0-6])$/.test(command)) {
+      const item = m.keyTargets[Number(command.slice(4)) - 1];
       if (item) select(m.mode, item);
     } else if (command === 'key-prev' || command === 'key-next') {
       const n = m.keys.index + (command === 'key-next' ? 1 : -1);
@@ -113,12 +144,16 @@ export default class JupiterPanel extends View {
     const width = px / settings().zoom;
     if (width === this.width) return;
     const compact = width < 1000;
-    const node = child(child(layout(), 'workspace'), 'voice-assign');
+    const root = layout();
+    const height = child(root, 'jupiter-controls')?.size?.px;
+    // Upgrade persisted sizes from the previous instrument without switching modes.
+    if (this.width === undefined && (height === 258 || height === 54)) sizeInstrument(height === 54);
+    const node = child(child(root, 'workspace'), 'voice-assign');
     if (node && compact && !node.hidden) {
-      this.folded = true;
+      this.autoFolded = true;
       run('layout.hide', {id: node.id});
-    } else if (node && !compact && this.folded) {
-      this.folded = false;
+    } else if (node && !compact && this.autoFolded && !read('folded')) {
+      this.autoFolded = false;
       run('layout.show', {id: node.id});
     }
     this.width = width;
@@ -127,8 +162,8 @@ export default class JupiterPanel extends View {
 
   render() {
     const m = model(this);
-    if (this.part === 'voices') return engraving(voices(m));
-    if (this.part === 'keys') return engraving(keyboard(m));
+    if (this.part === 'voices') return engraving(voices(m, this));
+    if (this.part === 'keys') return engraving(keyboard(m, this));
     this.history.observe(m.agents);
     // Forget a manual page when the focus it was relative to moves or leaves.
     if (!checking()) {

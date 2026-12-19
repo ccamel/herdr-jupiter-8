@@ -60,9 +60,9 @@ lint-json:
         fi
     done
 
-# Check layout preview SVGs for well-formed XML.
+# Check layout previews and instrument artwork for well-formed XML.
 lint-svg:
-    xmllint --noout layouts/*.svg
+    xmllint --noout layouts/*.svg mods/jupiter-8-panel/*.svg
 
 # Lint Markdown documentation.
 lint-markdown:

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 51" width="768" height="153">
+  <defs>
+    <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#e3e1db"/><stop offset="1" stop-color="#c2c1bd"/></linearGradient>
+    <path id="letters" fill-rule="evenodd" d="M17 3h10v38l-5 5H6l-5-5V30h10v7h6zM32 3h10v34h9V3h10v38l-5 5H37l-5-5zM66 3h24l5 5v17l-5 5H76v16H66zm10 9v9h9v-9zM100 3h10v43h-10zM115 3h30v10h-10v33h-10V13h-10zM150 3h26v9h-16v7h14v9h-14v9h16v9h-26zM181 3h24l5 5v14l-4 4 4 4v16h-10V30h-9v16h-10zm10 9v9h9v-9zM214 20h10v9h-10zM232 3h17l5 5v13l-3 3 3 3v14l-5 5h-17l-5-5V27l3-3-3-3V8zm5 9v8h7v-8zm0 17v8h7v-8z"/>
+  </defs>
+  <use href="#letters" y="3" stroke="#030303" stroke-width="2"/>
+  <use href="#letters" stroke="#f3f1e9" stroke-width=".7" fill="url(#ink)"/>
+</svg>

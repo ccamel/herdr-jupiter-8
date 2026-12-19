@@ -1,14 +1,14 @@
-import { Background, PathBuilder, div } from 'gpui-kit';
+import { Background, PathBuilder, div, image } from 'gpui-kit';
 import { h_flex, v_flex } from 'gpui-base';
 import { settings } from 'herdr';
 import { clamp, number } from './model.js';
 
-export const print = '#efede2', muted = '#aaa9a5', line = '#747575', slot = '#08090b', orange = '#ff792f';
-export const colors = { working: '#ffad52', blocked: '#ff7064', done: '#94dd89', idle: '#aeafb3' };
-export const spectrum = ['cream', 'yellow', 'orange', 'cyan', 'green'];
+export const print = '#efede2', muted = '#b8b8b5', line = '#888986', slot = '#060607', orange = '#ff792f';
+export const colors = { working: '#ffb045', blocked: '#ff7160', done: '#97ec83', idle: '#b6b7b8' };
+export const spectrum = ['cream', 'yellow', 'orange', 'green', 'cyan'];
 const plastic = {
-  cream: ['#fffbed', '#c9c5ae'], yellow: ['#fff37a', '#dfb625'], orange: ['#ffbb6a', '#ed5c14'],
-  cyan: ['#8fe1e3', '#39a7b4'], green: ['#ace4ae', '#61ac81'], dark: ['#424448', '#252629'],
+  cream: ['#fffef6', '#dfd7bb'], yellow: ['#fff689', '#ffcb08'], orange: ['#ffbe48', '#ff5e0b'],
+  cyan: ['#85f5f3', '#12b7c6'], green: ['#aafa87', '#3ac65c'], dark: ['#555557', '#27272a'],
 };
 export const row = () => h_flex().items_center();
 export const text = (value, size = 10, color = print) => div().min_w(0).truncate().text_size(size).text_color(color).font_semibold().child(value);
@@ -33,42 +33,51 @@ export function control(el, id, label, action) {
     });
 }
 
-export function cap(id, label, action, tone = 'cream', selected = false, hint = label, height = 23) {
+export function cap(id, label, action, tone = 'cream', selected = false, hint = label, height = 25) {
   const [top, bottom] = plastic[action ? tone : 'dark'];
-  return control(row().relative().flex_1().min_w(0).h(height).justify_center().rounded(2).border_1()
-    .border_color(selected ? orange : slot).bg(slot).shadow_sm(), id, hint, action)
-    .child(div().absolute().left(1).right(1).top(selected ? 3 : 0).bottom(selected ? 1 : 3)
-      .border_t(1).border_color('#ffffff77').child(wash(top, bottom)))
-    .child(text(label, 10, action && tone !== 'dark' ? '#181716' : print).font_bold().mx(3).pt(selected ? 2 : 0));
+  return control(row().relative().flex_1().min_w(0).h(height).justify_center().rounded(3).border_1()
+    .border_color(selected ? orange : '#030304').bg(slot).shadow_md(), id, hint, action)
+    .child(div().absolute().left(1).right(1).top(selected ? 3 : 1).bottom(1).rounded(2).bg(bottom)
+      .child(wash('#ffffff52', '#000000ac')))
+    .child(div().absolute().left(2).right(2).top(selected ? 4 : 2).bottom(selected ? 2 : 4)
+      .child(wash(top, bottom))
+      .child(wash('#ffffff40', '#00000021', 115))
+      .child(div().absolute().top(0).left(0).right(0).h(1).bg('#ffffffcc')))
+    .when(selected, el => el.child(div().absolute().top(0).left(4).right(4).h(2).bg('#ffb34d')))
+    .child(text(label, 10, action && tone !== 'dark' ? '#131313' : print).font_bold().mx(3).pt(selected ? 3 : 0));
 }
 
 export function led(status) {
   const color = colors[status];
-  return row().size(13).flex_none().justify_center().rounded_full().bg(color ? `${color}24` : slot)
-    .child(div().size(8).rounded_full().border_1().border_color(slot).bg(color ?? '#393b3c')
-      .when(Boolean(color), el => el.child(div().size(3).rounded_full().bg('#ffffff9c'))));
+  const lit = color && status !== 'idle';
+  return row().size(16).flex_none().justify_center().rounded_full().bg(lit ? `${color}21` : '#0a0a0b')
+    .child(row().size(12).rounded_full().justify_center().bg(lit ? `${color}65` : '#404041')
+      .child(div().size(9).rounded_full().border_1().border_color(lit ? color : slot)
+        .bg(lit ? color : color ? '#858689' : '#222325')
+        .child(div().ml(1).size(4).rounded_full().bg(lit ? '#ffffdede' : '#ffffff52'))));
 }
 
 const segments = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
 const bars = [[1,0,8,2], [9,1,2,8], [9,10,2,8], [1,17,8,2], [0,10,2,8], [0,1,2,8], [1,8.5,8,2]];
 export function display(n, hint) {
-  return row().h(29).flex_none().gap(3).px(7).bg('#100b09').border_1().border_color(line)
+  return row().h(29).flex_none().gap(4).px(7).rounded(3).bg('#130907').border_1().border_color('#68615b')
     .accessibility_label(hint).tooltip(hint).children(number(n).split('').map(digit =>
       div().relative().w(11).h(19).children(bars.map(([x,y,w,h], i) =>
         div().absolute().left(x).top(y).w(w).h(h).rounded(1)
-          .bg(segments[digit].includes('abcdefg'[i]) ? '#ff6a38' : '#391c14')))));
+          .bg(segments[digit].includes('abcdefg'[i]) ? '#ff7537' : '#391c14')))));
 }
 
 export function fader(view, id, name, value, min, max, update, disabled, unit = ' PX') {
   const readout = disabled || `${Math.round(value)}${unit}`;
-  const ticks = Array.from({length: 5}, (_, i) => div().absolute().left(6).top(7 + i * 12).w(24).h(1).bg(line));
+  const ticks = Array.from({length: 11}, (_, i) => div().absolute().left(i % 5 ? 7 : 3)
+    .top(7 + i * 5).w(i % 5 ? 22 : 30).h(1).bg(i % 5 ? '#787977' : '#d1d0c9'));
   const move = (e, cx) => {
     const y = e.local_position?.y;
     if (y === undefined) return;
-    const px = Math.round(max - clamp((y / settings().zoom - 7) / 48, 0, 1) * (max - min));
+    const px = Math.round(max - clamp((y / settings().zoom - 8) / 50, 0, 1) * (max - min));
     if (px !== view.drag.value) { view.drag.value = px; update(px); cx.notify(); }
   };
-  const track = div().id(id).relative().w(38).h(63).flex_none().border_1().border_color('#00000000')
+  const track = div().id(id).relative().w(38).h(67).flex_none().border_1().border_color('#00000000')
     .accessibility_label(`${name}: ${readout}`).tooltip(`${name}: ${readout}`)
     .when(!disabled, el => el.cursor_ns_resize().tab_index(0).focus(s => s.border_color('#88ecff')).hover(s => s.border_color(line))
       .on_key_down((e, cx) => {
@@ -87,10 +96,12 @@ export function fader(view, id, name, value, min, max, update, disabled, unit = 
         if (view.drag?.id !== id) return;
         move(e, cx); view.drag = null; cx.notify();
       }))
-    .children(ticks).child(div().absolute().left(15).top(3).w(6).h(57).rounded(2).bg(slot))
-    .child(v_flex().absolute().top(1 + 48 * clamp((max - value) / (max - min), 0, 1)).left(4).w(28).h(13)
-      .border(2).border_color(slot).rounded(2).bg(disabled ? line : view.drag?.id === id ? orange : print).shadow_md()
-      .justify_center().child(div().h(2).bg('#545556')));
+    .children(ticks)
+    .child(div().absolute().left(12).top(1).w(12).h(64).rounded(3).bg('#484849'))
+    .child(div().absolute().left(12).top(0).w(11).h(63).rounded(3).bg('#020202').border_1().border_color('#101011'))
+    .child(image('mods/jupiter-8-panel/slider.svg').absolute().left(3).w(30).h(19)
+      .top(50 * clamp((max - value) / (max - min), 0, 1)))
+    .when(view.drag?.id === id, el => el.border_color(orange));
   return v_flex().items_center().flex_none().opacity(disabled ? 0.55 : 1).child(text(name, 9)).child(track).child(text(readout, 10));
 }
 
@@ -98,13 +109,11 @@ export function dial(view, id, label, index, count, action, choose) {
   const held = view.turn?.id === id;
   const position = held ? view.turn.position : index < 0 || count < 2 ? 0.5 : index / (count - 1);
   const a = (position * 1.5 - 0.75) * Math.PI;
-  const marks = Array.from({length: 11}, (_, i) => {
-    const angle = (i * 0.15 - 0.75) * Math.PI;
-    return div().absolute().size(2).rounded(1).left(25 + 24 * Math.sin(angle)).top(25 - 24 * Math.cos(angle)).bg(muted);
-  });
-  const knob = row().relative().size(54).flex_none().justify_center().rounded_full().border_1().border_color(held ? orange : '#00000000')
-    .id(id).accessibility_label(label).tooltip(action ? `${label} · Click or drag vertically` : 'No other pane')
-    .when(!action, el => el.opacity(0.48).on_mouse_down('left', stop))
+  const pointer = PathBuilder.stroke(2.2).move_to(32 + 6 * Math.sin(a), 32 - 6 * Math.cos(a))
+    .line_to(32 + 18 * Math.sin(a), 32 - 18 * Math.cos(a)).build();
+  const knob = row().relative().size(66).flex_none().justify_center().rounded_full().border_1().border_color(held ? orange : '#00000000')
+    .id(id).accessibility_label(label).tooltip(action ? `${label} · Click or drag vertically` : `${label} unavailable`)
+    .when(!action, el => el.opacity(0.65).on_mouse_down('left', stop))
     .when(Boolean(action), el => el.cursor_ns_resize().tab_index(0).role('button')
       .focus(s => s.border_color('#88ecff')).hover(s => s.border_color(line))
       .on_key_down((e, cx) => {
@@ -134,10 +143,6 @@ export function dial(view, id, label, index, count, action, choose) {
         else if (target !== index) choose(target);
         cx.notify();
       }));
-  return knob
-    .children(marks).child(div().relative().size(41).rounded_full().shadow_md().border_1().border_color(print).bg('#111214')
-      .child(div().absolute().top(2).left(2).size(34).rounded_full().bg('#333437'))
-      .child(div().absolute().top(4).left(5).size(30).rounded_full().bg('#27282b'))
-      .children([8,10,12,14,16].map(r => div().absolute().size(3).rounded_full().bg(print)
-        .left(18 + r * Math.sin(a)).top(18 - r * Math.cos(a)))));
+  return knob.child(image('mods/jupiter-8-panel/dial.svg').size(64))
+    .child(globalThis.window.paint_path(pointer, print).absolute().left(0).top(0).size(64));
 }
