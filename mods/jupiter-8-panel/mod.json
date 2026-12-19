@@ -1,1 +1,33 @@
-{ "place": "none", "title": "Jupiter-8 Controls" }
+{
+  "place": "none",
+  "title": "Jupiter-8 Controls",
+  "palette": [
+    { "title": "Jupiter-8: Performance / Studio", "command": "jupiter-8-panel.mode" },
+    { "title": "Jupiter-8: Show / hide Voice Assign", "command": "jupiter-8-panel.voices" },
+    { "title": "Jupiter-8: Cycle voice filter", "command": "jupiter-8-panel.filter" },
+    { "title": "Jupiter-8: Cycle keyboard assignment", "command": "jupiter-8-panel.keys" },
+    { "title": "Jupiter-8: Previous keyboard bank", "command": "jupiter-8-panel.key-prev" },
+    { "title": "Jupiter-8: Next keyboard bank", "command": "jupiter-8-panel.key-next" },
+    { "title": "Jupiter-8: Play white key 1", "command": "jupiter-8-panel.key-1" },
+    { "title": "Jupiter-8: Play white key 2", "command": "jupiter-8-panel.key-2" },
+    { "title": "Jupiter-8: Play white key 3", "command": "jupiter-8-panel.key-3" },
+    { "title": "Jupiter-8: Play white key 4", "command": "jupiter-8-panel.key-4" },
+    { "title": "Jupiter-8: Play white key 5", "command": "jupiter-8-panel.key-5" },
+    { "title": "Jupiter-8: Play white key 6", "command": "jupiter-8-panel.key-6" },
+    { "title": "Jupiter-8: Play white key 7", "command": "jupiter-8-panel.key-7" },
+    { "title": "Jupiter-8: Play white key 8", "command": "jupiter-8-panel.key-8" },
+    { "title": "Jupiter-8: Previous voice bank", "command": "jupiter-8-panel.bank-prev" },
+    { "title": "Jupiter-8: Next voice bank", "command": "jupiter-8-panel.bank-next" },
+    { "title": "Jupiter-8: Previous filtered voice", "command": "jupiter-8-panel.previous" },
+    { "title": "Jupiter-8: Next filtered voice", "command": "jupiter-8-panel.next" },
+    { "title": "Jupiter-8: Focus next pane", "command": "jupiter-8-panel.pane" },
+    { "title": "Jupiter-8: Previous observation", "command": "jupiter-8-panel.older" },
+    { "title": "Jupiter-8: Next observation", "command": "jupiter-8-panel.newer" },
+    { "title": "Jupiter-8: Fewer observed steps", "command": "jupiter-8-panel.shorter" },
+    { "title": "Jupiter-8: More observed steps", "command": "jupiter-8-panel.longer" },
+    { "title": "Jupiter-8: Wider sidebar", "command": "jupiter-8-panel.wider" },
+    { "title": "Jupiter-8: Narrower sidebar", "command": "jupiter-8-panel.narrower" },
+    { "title": "Jupiter-8: Wider voice panel", "command": "jupiter-8-panel.expand" },
+    { "title": "Jupiter-8: Narrower voice panel", "command": "jupiter-8-panel.shrink" }
+  ]
+}

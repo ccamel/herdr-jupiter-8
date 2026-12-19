@@ -8,8 +8,6 @@ import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarM
 // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
 const TAB_HEIGHT = 35;
-const KEYCAPS = ["#eee8d5", "#e5bf36", "#ed751f", "#2e9694", "#3973a2"];
-const DARK_INK = "#111111";
 const LIGHT_INK = "#e8e5d9";
 const SLOT = "#080909";
 
@@ -28,9 +26,9 @@ function label(tab, lead) {
 
 function statusMark(t, status) {
   const mark = status === "working"
-    ? svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t.working).spin(900)
+    ? div().size(7).rounded_full().bg(t.working)
     : status === "blocked" ? div().size(6).bg(t.blocked)
-    : div().size(7).rounded_full().border_1().border_color(t[status]);
+    : div().size(7).rounded(status === "done" ? 1 : 4).border_1().border_color(t[status]);
   const label = { working: "Working", blocked: "Needs you", done: "Done", idle: "Idle" }[status];
   return h_flex().size(14).flex_none().items_center().justify_center().rounded(2).bg(SLOT)
     .accessibility_label(label).tooltip(label).child(mark);
@@ -50,6 +48,7 @@ function savedPanels() {
 
 export default class Tabs extends View {
   init(_props, cx) {
+    if (props()?.part === "side") return;
     // Opened as the popup listing tabs scrolled out of view.
     if (props()?.hidden) {
       this.menu = { ids: props().hidden, at: 0, focus: cx.focus_handle(), scroll: ScrollHandle.new() };
@@ -217,6 +216,17 @@ export default class Tabs extends View {
   render(cx) {
     const t = theme();
     if (this.menu) return this.renderMenu(t);
+    if (props()?.part === "side") {
+      const wide = expanded(findNode(layout(), SIDEBAR.id)?.size?.px);
+      const label = wide ? "Collapse sidebar" : "Expand sidebar";
+      return h_flex().size_full().items_center().justify_between().px(9).border_b(1).border_color(t.border)
+        .text_color(LIGHT_INK).text_size(11).font_bold()
+        .when(wide, el => el.child(div().min_w(0).truncate().child("SPACES    /    VCO-1")))
+        .child(Button.new("sidebar-toggle").size(26).flex_none().flex().items_center().justify_center()
+          .hover(s => s.bg(t.hover)).focus(s => s.bg(t.selected)).accessibility_label(label).tooltip(label)
+          .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(toggleSidebar)
+          .child(svg("mods/workspace-chrome/sidebar.svg").size(16)));
+    }
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];
     const active = shown.findIndex(tab => tab.active);
@@ -229,10 +239,6 @@ export default class Tabs extends View {
     const leftMargin = findNode(root, "sheet-left-margin");
     if (leftMargin && Boolean(leftMargin.hidden) === Boolean(sidebar?.hidden))
       run(sidebar?.hidden ? "layout.show" : "layout.hide", { id: "sheet-left-margin" });
-    // Old saved rails and a dragged-narrow sidebar can be smaller than the window buttons.
-    const lightsPadding = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
-      ? Math.max(0, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
-      : 0;
     if (selected !== this.selected || active !== this.selectedIndex) {
       this.selected = selected;
       this.selectedIndex = active;
@@ -243,8 +249,8 @@ export default class Tabs extends View {
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
     const restore = sidebar?.hidden ? 28 : 0;
-    const compact = rowWidth - Math.max(11, lightsPadding) - 12 - captions - restore - 28 < 90;
-    const left = Math.max(compact ? 4 : 11, lightsPadding);
+    const compact = rowWidth - 23 - captions - restore - 28 < 90;
+    const left = compact ? 4 : 8;
     const right = compact ? 4 : 12;
     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
@@ -265,13 +271,12 @@ export default class Tabs extends View {
       const lead = allPanes.find(p => p.tab === c.id && p.program?.agent) ?? allPanes.find(p => p.tab === c.id);
       const program = lead?.program;
       const name = label(c, lead);
-      const key = KEYCAPS[i % KEYCAPS.length];
-      const blue = key === KEYCAPS[4];
-      const ink = blue ? LIGHT_INK : DARK_INK;
+      const ink = LIGHT_INK;
       const squeeze = c.active && narrowTab;
-      const tab = h_flex().id(`tab-${c.id}`).h(29).px(squeeze ? 4 : 10).gap(squeeze ? 4 : 6).rounded(2)
-        .items_center().flex_none().text_size(12.5).border_1().border_color(c.active ? LIGHT_INK : SLOT)
-        .bg(key).text_color(ink).cursor_pointer().hover(s => s.border_color(LIGHT_INK))
+      const tab = h_flex().id(`tab-${c.id}`).h(32).px(squeeze ? 4 : 12).gap(squeeze ? 4 : 7)
+        .items_center().flex_none().text_size(12).border_1().border_color(c.active ? "#e65a18" : "#505256")
+        .bg(c.active ? "#0b0c10" : "#25262a").text_color(ink).cursor_pointer().hover(s => s.border_color(LIGHT_INK))
+        .active(s => s.bg("#38393b"))
         .when(c.active, el => el.font_semibold()
           .when(Number.isFinite(tabWidth), tab => tab.max_w(Math.max(0, tabWidth - 4)).tooltip(name)))
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pressed = c.id; if (e.click_count === 2) run("tab.rename", { id: c.id }); })
@@ -283,7 +288,7 @@ export default class Tabs extends View {
         .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
         .when(Boolean(program?.icon), el => el.child(div().flex_none().opacity(c.active ? 1 : 0.6)
           .child(program.tint ? svg(program.icon).size(14).text_color(ink) : image(program.icon).size(14))))
-        .child(div().min_w(0).max_w(170).truncate().when(blue, el => el.bg("#254d6d").px(3)).child(name))
+        .child(div().min_w(0).max_w(170).truncate().child(name))
         .when(!squeeze && Boolean(c.zoomed), el => el.child(svg("mods/pane/unzoom.svg").size(12).flex_none().text_color(ink)))
         .when(!squeeze && c.status && (c.status !== "idle" || program?.agent), el => el.child(statusMark(t, c.status)))
         .when(c.active && !squeeze, el => el.child(div().id(`close-${c.id}`).flex_none().text_color(ink).opacity(0.75).hover(s => s.opacity(1))
@@ -297,7 +302,7 @@ export default class Tabs extends View {
           this.measure(cx);
         })
         .child(tab)
-        .when(c.active, el => el.child(div().absolute().h(2).bottom(1).left(0).right(4).bg(LIGHT_INK)));
+        .when(c.active, el => el.child(div().absolute().h(2).top(2).left(0).right(4).bg("#f4762c")));
     };
     this.shown = shown;
     const ids = new Set(shown.map(tab => tab.id));
