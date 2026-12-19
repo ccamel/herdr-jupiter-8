@@ -5,13 +5,19 @@
 ![Vibecoded 100%](https://img.shields.io/badge/Vibecoded-100%25-FF0080?style=for-the-badge)
 [![Lint](https://img.shields.io/github/check-suites/ccamel/herdr-jupiter-8/main?style=for-the-badge&label=Lint)](https://github.com/ccamel/herdr-jupiter-8/actions)
 
-**A synth panel for your terminal.** Jupiter-8 brings the charcoal faceplate, orange bands and colorful program keys of the Roland Jupiter-8 to [Herdr](https://herdr.dev/). The terminals still get most of the room.
+A native [Herdr](https://herdr.dev/) layout inspired by the Roland Jupiter-8. Navigate spaces, tabs and live agents with the keyboard, browse eight voices per bank and inspect recent status changes. No sound or animated demo data. A fan homage, unaffiliated with Roland.
 
-![Jupiter-8 in Herdr: colorful tab keys, a sidebar fader, and two terminal panes](preview.png)
+[Install and use the layout](RECIPE.md) · [Design comparison and deviations](RECIPE.md#fidelity-and-deviations)
 
-The colored keys switch tabs. The fader makes room for your sidebar or gives it back to your terminals. **Commands** and **Settings** are one press away. No piano keys, no sound: just a fan homage, unaffiliated with Roland.
+## Performance
 
-[Explore the layout recipe](RECIPE.md).
+![Performance in Herdr: full control deck, observed transitions, eight voice strips and a keyboard assigned to agents](preview.png)
+
+## Studio
+
+The same live terminal, with the deck folded down. Switch back with **Perform**, or search for `Jupiter-8` in the command palette.
+
+![Studio in Herdr: condensed rails, the same focused agent and more terminal rows](studio.png)
 
 ## License
 
