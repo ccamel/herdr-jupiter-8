@@ -1,6 +1,6 @@
 # Jupiter-8
 
-A native Herdr layout for observing agent work and navigating terminals. A fan homage, unaffiliated with Roland. No audio, webview, embedded reference, sample data or replacement terminal.
+A legendary synthesizer, reimagined for agentic computing. Eight voices, live activity, tactile controls. One instrument to orchestrate your workspace.
 
 ## Install
 
