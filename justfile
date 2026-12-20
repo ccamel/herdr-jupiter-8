@@ -26,9 +26,13 @@ test $herdr_app="herdr-app":
     "$herdr_app" check mods/jupiter-8-panel
     "$herdr_app" check mods/jupiter-8-tabs
 
-# Check commit messages in FROM..TO, or all history up to TO with no base.
+# Check FROM..TO, or all history up to TO if FROM is unavailable.
 lint-commits $from="" $to="HEAD":
-    if [[ -z "$from" || "$from" =~ ^0+$ ]]; then commitlint --to "$to"; else commitlint --from "$from" --to "$to"; fi
+    if git rev-parse --verify --quiet --end-of-options "${from}^{commit}" >/dev/null; then \
+        commitlint --from "$from" --to "$to"; \
+    else \
+        commitlint --to "$to"; \
+    fi
 
 # Check repository files against EditorConfig.
 lint-editorconfig:
