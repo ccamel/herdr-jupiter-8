@@ -218,14 +218,20 @@ export default class Tabs extends View {
     if (this.menu) return this.renderMenu(t);
     if (props()?.part === "side") {
       const wide = expanded(findNode(layout(), SIDEBAR.id)?.size?.px);
-      const label = wide ? "Collapse sidebar" : "Expand sidebar";
-      return h_flex().size_full().items_center().justify_between().px(9).border_b(1).border_color(t.border)
-        .text_color(LIGHT_INK).text_size(11).font_bold()
-        .when(wide, el => el.child(div().min_w(0).truncate().child("SPACES    /    VCO-1")))
-        .child(Button.new("sidebar-toggle").size(26).flex_none().flex().items_center().justify_center()
-          .hover(s => s.bg(t.hover)).focus(s => s.bg(t.selected)).accessibility_label(label).tooltip(label)
-          .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(toggleSidebar)
-          .child(svg("mods/workspace-chrome/sidebar.svg").size(16)));
+      const label = !wide ? "Expand sidebar" : sidebarMode() === "hide" ? "Hide sidebar" : "Fold sidebar";
+      const face = PathBuilder.fill().move_to(0, 0).line_to("100%", 0).line_to("100%", "100%").line_to(0, "100%").close().build();
+      return div().size_full().pt(4).pl(4).pr(1).bg("#0c0d0e")
+        .child(h_flex().size_full().relative().items_center().justify_center().gap(7).px(wide ? 6 : 1)
+          .border_1().border_color("#adada9").rounded_t(4).text_color(LIGHT_INK)
+          .child(globalThis.window.paint_path(face, Background.linear_gradient(180, "#2c2d2e", "#121213")).absolute().top(0).left(0).size_full())
+          .when(wide, el => el.child(div().px(5).py(2).bg("#ff792f").rounded(2).text_color(SLOT).text_size(10).font_black().child("VCO-1"))
+            .child(div().flex_1().min_w(0).truncate().text_size(14).font_extrabold().child("SPACES")))
+          .child(Button.new("sidebar-toggle").size(25).flex_none().flex().items_center().justify_center().rounded(3)
+            .bg(SLOT).border_1().border_color("#737476").cursor_pointer()
+            .hover(s => s.border_color(LIGHT_INK)).focus(s => s.border_color("#88ecff")).active(s => s.bg(t.selected))
+            .accessibility_label(label).tooltip(label)
+            .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(toggleSidebar)
+            .child(svg("mods/workspace-chrome/sidebar.svg").size(15))));
     }
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];

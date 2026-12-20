@@ -5,6 +5,8 @@
     { "title": "Jupiter-8: Performance / Studio", "command": "jupiter-8-panel.mode" },
     { "title": "Jupiter-8: Show / hide Voice Assign", "command": "jupiter-8-panel.voices" },
     { "title": "Jupiter-8: Show / hide spaces", "command": "jupiter-8-panel.spaces" },
+    { "title": "Jupiter-8: Expand / fold agent list", "command": "jupiter-8-panel.agents" },
+    { "title": "Jupiter-8: Select machine", "command": "jupiter-8-panel.machines" },
     { "title": "Jupiter-8: Fold / restore side panels and keyboard", "command": "jupiter-8-panel.fold" },
     { "title": "Jupiter-8: Cycle voice filter", "command": "jupiter-8-panel.filter" },
     { "title": "Jupiter-8: Cycle keyboard assignment", "command": "jupiter-8-panel.keys" },

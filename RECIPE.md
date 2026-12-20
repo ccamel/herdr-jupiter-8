@@ -23,6 +23,10 @@ The two views share one live tab tree. Press **Studio** to collapse the instrume
 | Patch Select | The six-space group containing the current space. The inset display identifies the current space and focused agent or tab. |
 | Event / Control | Step through recorded observations. Open Herdr's Commands or Settings. |
 
+**Spaces.** The numbered keys select workspaces. Drag to reorder within a machine, right-click for the space and worktree menu, or use **+ New** on the active machine. The switch beside **Spaces** folds to a rail or hides the sidebar according to Settings → Look. **Machine** switches to an existing space or starts the first one on that machine. It also offers Add and Manage. With multiple machines, fold each group independently or use its **+**.
+
+**Agents.** With Voice Assign visible, the unfiltered list folds to a count and attention indicator. Select **Agents** to open it for sorting, pins and helpers. Drag the divider to adjust the split. Hide Voice Assign and the list opens by default. The sidebar remembers your choice separately for each arrangement across Performance and Studio. The command palette also offers **Jupiter-8: Expand / fold agent list** and **Jupiter-8: Select machine**.
+
 **Voice Assign.** Its red display is the one-based bank number, not a count of tasks. Each strip shows a pane name or program name, terminal address, space and textual status. Click to focus that agent. Vacancies are inactive. Previous and next bank browse without changing focus. A new selection follows the terminal's identity through reordering; looking at a done agent can turn it idle, as in Herdr. Use the cyan filter key in Studio to cycle the same filters.
 
 **Keyboard.** Choose Tabs, Spaces or Voices with the selector or buttons. The first eight white keys play the current bank. Performance adds the next eight targets to the right. Selecting one follows it into its bank. The numbered memory keys and −/+ page by eight. Voice keys and Voice Assign share a bank. Blank whites are unassigned. Hover for full names.
@@ -37,7 +41,7 @@ The two views share one live tab tree. Press **Studio** to collapse the instrume
 
 [Performance](preview.png) and [Studio](studio.png) show the same live Herdr workspace. Local environment details have been removed from both screenshots.
 
-Compared with the [interactive reference](design/reference/jupiter-8-concept.html), Performance uses deeper keys and a taller vented faceplate. Studio keeps a condensed instrument strip and optional key navigation. The native lists and terminal chrome differ most from the study.
+Compared with the [interactive reference](design/reference/jupiter-8-concept.html), Performance uses deeper keys and a taller vented faceplate. Studio keeps a condensed instrument strip, shorter space rows and optional key navigation.
 
 | Region, logical px | Performance | Studio |
 | --- | ---: | ---: |
@@ -47,7 +51,7 @@ Compared with the [interactive reference](design/reference/jupiter-8-concept.htm
 | Workspace at 900 high, before native tabs and headers | 438 | 824 |
 
 - Performance favors the original instrument proportions over the written height targets. Its two groups of eight whites keep the bank mapping, with black keys in alternating groups of two and three. Studio returns 386 logical pixels to the workspace, or 422 with Fold.
-- The native spaces, helpers, sorting, worktrees, pane headers, window controls and Files/Changes panels stay available. The dark tab strip keeps the shipped tab interactions, including drag, rename, overflow, menus, wheel and close. Files/Changes availability follows the user's Herdr setup. The tab mod is derived from `sheet-tabs` under the [Apache license](LICENSE); it does not automatically receive upstream changes.
+- The sidebar and tab strip adapt Herdr's `sheet-side` and `sheet-tabs` under the [Apache license](LICENSE). They retain helpers, sorting, worktrees, tab drag, rename, overflow, menus, wheel and close, but do not automatically receive upstream changes. Sidebar folds are saved separately from Herdr's default layout. Pane headers, window controls and Files/Changes stay native.
 - Below 1000 logical pixels wide, the right bank folds away and **Voices** opens it as a dialog. The deck and keyboard scroll horizontally rather than shrinking labels. In Studio and short windows, channel metadata moves to tooltips. Very short windows can scroll the strips.
 - Panel widths replace the specimen's text gain, and observed steps replace its minute window. The bank number, addresses and real statuses replace illustrative roles, meters, connectivity and timestamps. Status colors use the written design's orange for working, red for attention, green for done and gray for idle. There is no invented progress signal.
 

@@ -31,9 +31,17 @@
   </g>
   <g transform="translate(0 15) scale(1 .81)">
   <path stroke="#8a8e8d" stroke-width=".5" d="M0 148h296M45 49v97"/>
-  <path stroke="#333437" stroke-width="6" d="M2 56h40M2 68h40M48 53h22M72 53h25M99 53h23M124 53h24"/>
+  <path stroke="#333437" stroke-width="6" d="M48 53h22M72 53h25M99 53h23M124 53h24"/>
+  <rect x="1" y="49" width="43" height="97" fill="#151517" stroke="#adada9" stroke-width=".5"/>
+  <path stroke="#ff792f" stroke-width="4" d="M3 53h10M4 67h5"/>
+  <path stroke="#eee8d5" stroke-width="4" d="M3 59h18M4 76h5M4 85h5M4 94h5"/>
+  <path stroke="#ffcb08" stroke-width="4" d="M23 59h19"/>
+  <path stroke="#686968" stroke-width=".5" d="M3 71.5h39M3 80.5h39M3 89.5h39M3 98.5h39M1 129h43"/>
+  <rect x="3" y="63" width="39" height="8" fill="none" stroke="#ff792f" stroke-width=".6"/>
+  <rect x="3" y="138" width="32" height="6" fill="#395053"/>
+  <path stroke="#e8e5d9" stroke-width="1.3" d="M15 53h15M11 66h20M11 75h16M11 84h17M11 93h21M4 133h17M6 141h19"/>
   <rect x="48" y="57" width="190" height="89" rx="1" fill="#0b0c10" stroke="#595b5c" stroke-width=".5"/>
-  <path stroke="#e8e5d9" stroke-width="1.3" d="M5 51h24M8 68h21M8 74h27M8 80h17M8 86h29M5 101h18M8 110h22M8 117h19M8 124h24M8 131h19M54 61h36M54 79h61M60 84h96M60 89h108M60 94h37M60 99h80M60 104h103M60 109h62M54 123h92M54 128h81M54 140h15"/>
+  <path stroke="#e8e5d9" stroke-width="1.3" d="M54 61h36M54 79h61M60 84h96M60 89h108M60 94h37M60 99h80M60 104h103M60 109h62M54 123h92M54 128h81M54 140h15"/>
   <path stroke="#6ccab5" d="M54 72h85M54 118h64M54 134h176"/>
   <rect x="241" y="49" width="53" height="97" fill="#202123" stroke="#777" stroke-width=".5"/>
   <rect x="242" y="56" width="52" height="64" fill="url(#strip)"/>

@@ -3,6 +3,7 @@ import { agents, checking, layout, nextCommand, openOverlay, panes, props, run, 
 import { bank, clamp, filters, modes, Observations } from './model.js';
 import { deck } from './deck.js';
 import { keyboard, voices } from './navigation.js';
+import { Sidebar, MachineMenu, openMachines, toggleRoster } from './sidebar.js';
 
 const resize = (id, px) => run('layout.resize', { id, px });
 const sizeInstrument = studio => {
@@ -94,6 +95,8 @@ function model(view) {
 export default class JupiterPanel extends View {
   init(_props, cx) {
     this.part = props()?.part ?? 'deck';
+    if (this.part === 'sidebar') this.sidebar = new Sidebar(cx);
+    if (this.part === 'machines') this.menu = new MachineMenu(cx);
     if (this.part !== 'deck') return;
     this.history = new Observations();
     if (checking()) return;
@@ -112,6 +115,11 @@ export default class JupiterPanel extends View {
     if (command === 'mode') m.toggle();
     else if (command === 'voices') m.toggleVoices();
     else if (command === 'spaces') m.toggleSpaces();
+    else if (command === 'agents') {
+      if (m.sidebar?.hidden) run('layout.show', { id: 'sidebar' });
+      toggleRoster(m.voiceNode, m.sidebar?.hidden);
+    }
+    else if (command === 'machines') openMachines();
     else if (command === 'fold') m.fold();
     else if (command === 'filter') m.nextFilter();
     else if (command === 'keys') m.keyMode(cycle(modes, m.mode));
@@ -161,6 +169,12 @@ export default class JupiterPanel extends View {
   }
 
   render() {
+    if (this.menu) return engraving(this.menu.render());
+    if (this.sidebar) {
+      const root = layout(), workspace = child(root, 'workspace');
+      return engraving(this.sidebar.render(child(workspace, 'sidebar').size.px,
+        child(workspace, 'voice-assign'), child(root, 'jupiter-controls').size.px < 100));
+    }
     const m = model(this);
     if (this.part === 'voices') return engraving(voices(m, this));
     if (this.part === 'keys') return engraving(keyboard(m, this));
