@@ -23,23 +23,26 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa  # v23
       - run: nix develop .#ci --command just check
 
-  publish:
+  prepare:
     needs: check
     runs-on: ubuntu-22.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
+      copilot-requests: write
+    outputs:
+      tag: ${{ steps.revision.outputs.tag }}
+      notes: ${{ steps.generate.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Publish next Jupiter-8 revision
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Prepare next Jupiter-8 revision
+        id: revision
         run: |
+          set -o pipefail
           previous=$(git tag --list 'rev*' --sort=-version:refname | awk '!found && /^rev[1-9][0-9]*$/ { print; found=1 }')
           revision=1
           range=$GITHUB_SHA
@@ -56,6 +59,9 @@ jobs:
             fi
             revision=$((${previous#rev} + 1))
             range=$previous_sha..$GITHUB_SHA
+            base=$previous_sha
+          else
+            base=$(git mktree </dev/null)
           fi
 
           merge=$(git rev-list --max-count=1 --merges "$range")
@@ -70,6 +76,52 @@ jobs:
             exit 1
           fi
 
-          notes="$RUNNER_TEMP/release-notes.md"
-          git log --format='- %s (%h)' "$range" -- > "$notes"
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Jupiter-8 $tag" --notes-file "$notes" --latest
+          context="$RUNNER_TEMP/release-context"
+          mkdir "$context"
+          cp README.md RECIPE.md "$context/"
+          git diff --stat --patch "$base" "$GITHUB_SHA" -- > "$context/changes.diff"
+          git log --format='%B' "$range" -- > "$context/commits.txt"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install Copilot CLI
+        if: steps.revision.outputs.tag != ''
+        run: npm install --prefix "$RUNNER_TEMP/copilot" @github/copilot@1.0.129
+
+      - name: Generate user-facing release notes
+        id: generate
+        if: steps.revision.outputs.tag != ''
+        working-directory: ${{ runner.temp }}/release-context
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.revision.outputs.tag }}
+        run: |
+          prompt=$(<"$GITHUB_WORKSPACE/.github/release-notes/prompt.txt")
+          if ! "$RUNNER_TEMP/copilot/node_modules/.bin/copilot" \
+            --silent --no-color --no-auto-update --no-ask-user --no-custom-instructions \
+            --disable-builtin-mcps --available-tools=view,grep \
+            -p "${prompt//<tag>/$TAG}" > "$RUNNER_TEMP/release-notes.md"; then
+            echo "::error::Copilot failed to generate release notes."
+            exit 1
+          fi
+
+          jq -Rrs '"notes=" + tojson' "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish next Jupiter-8 revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          NOTES: ${{ fromJSON(needs.prepare.outputs.notes) }}
+        run: |
+          if [[ ! $NOTES =~ [^[:space:]] ]]; then
+            echo "::error::Copilot returned empty release notes."
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Jupiter-8 $TAG" --notes "$NOTES" --latest
