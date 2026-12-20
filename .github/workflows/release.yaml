@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa  # v23
+      - run: nix develop .#ci --command just check
+
+  publish:
+    needs: check
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish next Jupiter-8 revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(git tag --list 'rev*' --sort=-version:refname | awk '!found && /^rev[1-9][0-9]*$/ { print; found=1 }')
+          revision=1
+          range=$GITHUB_SHA
+
+          if [[ -n $previous ]]; then
+            previous_sha=$(git rev-parse --verify "refs/tags/$previous^{commit}")
+            if ! git merge-base --is-ancestor "$previous_sha" "$GITHUB_SHA"; then
+              echo "::error::$previous is not an ancestor of the release commit."
+              exit 1
+            fi
+            if [[ $previous_sha == "$GITHUB_SHA" ]]; then
+              echo "No new commits since $previous; skipping release."
+              exit 0
+            fi
+            revision=$((${previous#rev} + 1))
+            range=$previous_sha..$GITHUB_SHA
+          fi
+
+          merge=$(git rev-list --max-count=1 --merges "$range")
+          if [[ -n $merge ]]; then
+            echo "::error::Release history is not linear: merge commit $merge."
+            exit 1
+          fi
+
+          tag=rev$revision
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "::error::Release tag $tag already exists."
+            exit 1
+          fi
+
+          notes="$RUNNER_TEMP/release-notes.md"
+          git log --format='- %s (%h)' "$range" -- > "$notes"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Jupiter-8 $tag" --notes-file "$notes" --latest

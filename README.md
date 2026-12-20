@@ -7,7 +7,11 @@
 
 A native [Herdr](https://herdr.dev/) layout inspired by the Roland Jupiter-8. Navigate spaces, tabs and live agents with the keyboard, browse eight voices per bank and inspect recent status changes. No sound or animated demo data. A fan homage, unaffiliated with Roland.
 
-[Install and use the layout](RECIPE.md) · [Design comparison and deviations](RECIPE.md#fidelity-and-deviations)
+## Install
+
+Find **Jupiter-8** by **ccamel** in the [Herdr Gallery](https://herdr.dev/gallery/) for the current installation instructions.
+
+[Layout recipe](RECIPE.md)
 
 ## Performance
 
