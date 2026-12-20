@@ -2,13 +2,19 @@
 
 A legendary synthesizer, reimagined for agentic computing. Eight voices, live activity, tactile controls. One instrument to orchestrate your workspace.
 
-## Install
+![Jupiter-8 in Performance](preview.png)
 
-Copy `layouts/jupiter-8.json` and `layouts/jupiter-8.svg` into the `layouts/` folder under `~/.config/herdr-app/` (or `$HERDR_APP_HOME`). Copy both `mods/jupiter-8-panel/` and `mods/jupiter-8-tabs/` into its `mods/` folder. Choose **Settings → Look → Jupiter-8**. No changes to `main`, `keys.json` or the core are required.
+This recipe is the brief. The layout and mods next to it are one build; use the [design brief](design/README.md) to rebuild or adapt it.
+
+## What you see
+
+- **Performance** puts the instrument above the terminals: a vented mast, a row of labeled modules with orange accents, and a rail of numbered patch keys and status lamps. A piano keyboard sits below the workspace.
+- **The workspace** has spaces grouped by machine and the native-style agent list on the left, live terminals and tabs in the middle, and eight **Voice Assign** strips on the right. Each strip represents an agent, not an audio channel.
+- **[Studio](studio.png)** replaces the faceplate with a thin strip and shortens the keyboard and side rails. It shows the same workspace, with more room for terminal rows.
+
+## How it behaves
 
 The two views share one live tab tree. Press **Studio** to collapse the instrument, or **Perform** to bring it back. **Spaces** and **Voices** toggle the side panels independently. **Fold** hides the keyboard and any visible side panels, including Files or Changes. **Restore** or switching modes brings back what Fold hid. Herdr retains the panel widths.
-
-## Playing the instrument
 
 | Section | What it does |
 | --- | --- |
@@ -37,9 +43,22 @@ The two views share one live tab tree. Press **Studio** to collapse the instrume
 
 **Arpeggio.** The first snapshot establishes a baseline. A subsequent change of status for the same agent adds one observation. Select a lit step to read its identity and before/after states. Empty steps stay dark. This is a rolling eight-observation buffer in the current layout instance, not a log: brief intermediate states may be missed; changes in the same snapshot are in Herdr list order. Reloading the mod, leaving this layout or restarting clears it. Switching to Studio does not.
 
-## Fidelity and deviations
+## Built from
 
-[Performance](preview.png) and [Studio](studio.png) show the same live Herdr workspace. Local environment details have been removed from both screenshots.
+- **The layout** (`layouts/jupiter-8.json`): a Graphite column with no system title bar. The controls and keyboard frame a workspace row with a sidebar, a terminal column and Voice Assign. `layouts/jupiter-8.svg` is its preview in Herdr.
+- **Controls** (`mods/jupiter-8-panel/`): renders the instrument, space and agent lists, voice bank and keyboard. It reads Herdr's live spaces, tabs and agent statuses and uses native commands to move focus and change panel geometry.
+- **Tabs** (`mods/jupiter-8-tabs/`): renders the tab strip and sidebar header. The sidebar and tabs adapt Herdr's `sheet-side` and `sheet-tabs` under the [Apache license](LICENSE), retaining helpers, sorting, worktrees, tab drag, rename, overflow, menus, wheel and close. Sidebar folds are saved separately from Herdr's default layout.
+- **Shipped parts:** `sheet-pane` supplies terminal headers; `files` and `changes` supply the auxiliary panel. Window controls stay native.
+
+The `layouts/` and `mods/` trees mirror Herdr's config directory. Keep both mods with the layout; no default layout, key bindings or core changes are needed.
+
+## Watch out
+
+- The adapted sidebar and tabs do not automatically receive upstream changes.
+- Below 1000 logical pixels wide, the right bank folds away and **Voices** opens it as a dialog. The deck and keyboard scroll horizontally rather than shrinking labels. In Studio and short windows, channel metadata moves to tooltips. Very short windows can scroll the strips.
+- The eight strips are a page, not a limit on running agents. The activity steps are recent observations, not a durable history or a record of every transition.
+
+### Fidelity and deviations
 
 Compared with the [interactive reference](design/reference/jupiter-8-concept.html), Performance uses deeper keys and a taller vented faceplate. Studio keeps a condensed instrument strip, shorter space rows and optional key navigation.
 
@@ -51,10 +70,11 @@ Compared with the [interactive reference](design/reference/jupiter-8-concept.htm
 | Workspace at 900 high, before native tabs and headers | 438 | 824 |
 
 - Performance favors the original instrument proportions over the written height targets. Its two groups of eight whites keep the bank mapping, with black keys in alternating groups of two and three. Studio returns 386 logical pixels to the workspace, or 422 with Fold.
-- The sidebar and tab strip adapt Herdr's `sheet-side` and `sheet-tabs` under the [Apache license](LICENSE). They retain helpers, sorting, worktrees, tab drag, rename, overflow, menus, wheel and close, but do not automatically receive upstream changes. Sidebar folds are saved separately from Herdr's default layout. Pane headers, window controls and Files/Changes stay native.
-- Below 1000 logical pixels wide, the right bank folds away and **Voices** opens it as a dialog. The deck and keyboard scroll horizontally rather than shrinking labels. In Studio and short windows, channel metadata moves to tooltips. Very short windows can scroll the strips.
 - Panel widths replace the specimen's text gain, and observed steps replace its minute window. The bank number, addresses and real statuses replace illustrative roles, meters, connectivity and timestamps. Status colors use the written design's orange for working, red for attention, green for done and gray for idle. There is no invented progress signal.
 
-## Development
+## Done when
 
-Use `nix develop` or `direnv allow` with nix-direnv. Run `just test` for both native mod checks, `just check` for file linters and `just lint` to include commit messages. `just test herdr-app.exe` selects the Windows executable from WSL. The check generates local editor declarations but only renders initial states; inspect `herdr-app status` and use `herdr-app shot` on a running instance as well.
+- Both `herdr-app check mods/jupiter-8-panel` and `herdr-app check mods/jupiter-8-tabs` pass, and **Jupiter-8** is available in **Settings → Look**.
+- Switching between Performance and Studio leaves the same live terminals and focus in place. **Restore** brings back the panels hidden by **Fold**.
+- The space, tab and voice keys focus real targets. Changing an agent's status updates its strip and records an observation.
+- With a narrow window, **Voices** still opens the voice bank, and the terminals remain usable.
