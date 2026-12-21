@@ -30,6 +30,7 @@
               libxml2.bin
               markdownlint-cli2
               nixfmt
+              nodejs
               oxlint
               shellcheck
               statix

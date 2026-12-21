@@ -21,10 +21,18 @@ fmt-nix:
 fmt-just:
     just --unstable --fmt
 
-# Validate both mods with the installed Herdr app.
-test $herdr_app="herdr-app":
+# Exercise bank navigation, voice filters, observations and responsive behavior.
+test-model:
+    node --test tests/model.test.mjs
+
+# Run the model tests and validate both mods with the installed Herdr app.
+test $herdr_app="herdr-app": test-model
     "$herdr_app" check mods/jupiter-8-panel
     "$herdr_app" check mods/jupiter-8-tabs
+
+# Exercise a real window and core in an isolated home, optionally keeping screenshots.
+test-herdr $output="":
+    bash tests/herdr.sh "$output"
 
 # Check FROM..TO, or all history up to TO if FROM is unavailable.
 lint-commits $from="" $to="HEAD":
@@ -51,7 +59,7 @@ lint-just:
 
 # Lint the Herdr mods and commitlint configuration.
 lint-js:
-    oxlint --deny-warnings --ignore-path .gitignore mods commitlint.config.mjs
+    oxlint --deny-warnings --ignore-path .gitignore mods tests commitlint.config.mjs
 
 # Validate the lock file, layouts and mod manifests as JSON objects.
 lint-json:
@@ -76,9 +84,9 @@ lint-markdown:
 lint-yaml:
     yamllint --strict .
 
-# Lint the direnv shell script.
+# Lint the direnv and Herdr test scripts.
 lint-shell:
-    shellcheck .envrc
+    shellcheck .envrc tests/herdr.sh
 
 # Lint GitHub Actions workflows.
 lint-actions:
