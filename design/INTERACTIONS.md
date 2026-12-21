@@ -28,9 +28,7 @@ This document describes **observable behavior**, not Herdr commands or implement
 
 ## Other original synth sections
 
-The LFO, HPF, VCA and ENV modules are part of the recognisable Jupiter-8 physical layout. Their detailed mappings remain open until the functions are meaningful and supported. They may present *clearly read-only* information, or implement genuine navigation/view controls. They must not display faders or knobs that promise non-existent behavior.
-
-A design revision should resolve these mappings before declaring the whole instrument complete. Musical labels may be paired with concise functional subtitles.
+LFO sets the number of visible observations, HPF chooses an existing pane, and VCA adjusts panel widths. ENV shows read-only status and session information. Unavailable controls are visibly disabled. See the [interaction decisions](DECISIONS.md#interaction-decisions).
 
 ## Agent voices and banks
 

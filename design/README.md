@@ -11,7 +11,7 @@ Read in this order:
 1. [DESIGN.md](DESIGN.md): product vision, visual language and Performance/Studio experiences.
 2. [INTERACTIONS.md](INTERACTIONS.md): user-visible meaning of every family of controls and indicators.
 3. [ACCEPTANCE.md](ACCEPTANCE.md): observable acceptance criteria and representative scenarios.
-4. [DECISIONS.md](DECISIONS.md): settled product decisions and open design questions.
+4. [DECISIONS.md](DECISIONS.md): settled product and interaction decisions.
 5. [High-fidelity interactive reference](reference/jupiter-8-concept.html): visual and spatial reference for both modes. Open it in a browser and compare both states. All application data in it is simulated; the file is not Herdr implementation.
 
 The high-fidelity reference communicates surface design, spacing, proportions, material texture, physical controls and the visual treatment of agent voices. The written requirements define user-visible semantics and take precedence if a simulated element suggests unsupported behavior. Open issues must not be silently turned into invented functionality.

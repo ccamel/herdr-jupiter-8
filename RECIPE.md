@@ -14,7 +14,7 @@ This recipe is the brief. The layout and mods next to it are one build; use the 
 
 ## How it behaves
 
-The two views share one live tab tree. Press **Studio** to collapse the instrument, or **Perform** to bring it back. **Spaces** and **Voices** toggle the side panels independently. **Fold** hides the keyboard and any visible side panels, including Files or Changes. **Restore** or switching modes brings back what Fold hid. Herdr retains the panel widths.
+The two views share one live tab tree. Press **Studio** to collapse the instrument, or **Perform** to bring it back. **Spaces** and **Voices** toggle the side panels independently. **Fold** hides the keyboard and any visible side panels, including Files or Changes. **Restore** or switching modes brings back what Fold hid. If you changed spaces while folded, Files or Changes follows the current space's preference. Herdr retains the panel widths.
 
 | Section | What it does |
 | --- | --- |
@@ -41,6 +41,8 @@ The two views share one live tab tree. Press **Studio** to collapse the instrume
 
 **Without a pointer.** Search the command palette for `Jupiter-8` to switch modes, play numbered keys, change banks, cycle filters, move focus, adjust widths and review observations. These commands can also be bound in Herdr, e.g. `jupiter-8-panel.mode` and `jupiter-8-panel.key-1`. Native terminal, space, tab and pane shortcuts remain available. Instrument feedback is static; no flashing, spinning, audio or motion is required.
 
+Use **Enter** or **Space** on a focused button. **↑/↓** step through dial choices and adjust faders; **Home/End** take a fader to its limits. **F10** opens a focused space's menu, even on the collapsed rail. The palette includes width adjustments for Files/Changes as well as Spaces and Voices. Keys 9–16 target the second group of white keys in Performance only.
+
 **Arpeggio.** The first snapshot establishes a baseline. A subsequent change of status for the same agent adds one observation. Select a lit step to read its identity and before/after states. Empty steps stay dark. This is a rolling eight-observation buffer in the current layout instance, not a log: brief intermediate states may be missed; changes in the same snapshot are in Herdr list order. Reloading the mod, leaving this layout or restarting clears it. Switching to Studio does not.
 
 ## Built from
@@ -55,7 +57,8 @@ The `layouts/` and `mods/` trees mirror Herdr's config directory. Keep both mods
 ## Watch out
 
 - The adapted sidebar and tabs do not automatically receive upstream changes.
-- Below 1000 logical pixels wide, the right bank folds away and **Voices** opens it as a dialog. The deck and keyboard scroll horizontally rather than shrinking labels. In Studio and short windows, channel metadata moves to tooltips. Very short windows can scroll the strips.
+- Below 1000 logical pixels wide, the right bank folds away and **Voices** opens it as a dialog. Press **1–8** to focus a voice, **←/→** to browse banks, **F** to cycle filters or **Esc** to close. Widening the window restores an automatically hidden bank, not one you hid yourself.
+- The deck and keyboard scroll horizontally rather than shrinking labels. Below 682 logical pixels high, Performance shortens the keys but keeps both groups of eight. At shorter heights the deck scrolls vertically too. In Studio and short windows, channel metadata moves to tooltips.
 - The eight strips are a page, not a limit on running agents. The activity steps are recent observations, not a durable history or a record of every transition.
 
 ### Fidelity and deviations

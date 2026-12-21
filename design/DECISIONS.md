@@ -1,4 +1,4 @@
-# Product decisions and open design questions
+# Product decisions
 
 This is a record of **target decisions**, not technical choices about implementation.
 
@@ -14,22 +14,14 @@ This is a record of **target decisions**, not technical choices about implementa
 - Eight visible voices constitute a bank, not a total agent limit.
 - `design/` specifies the destination. How the agent gets there is its own responsibility.
 
-## Visual and behavioral hypotheses requiring design review
+## Interaction decisions
 
-- The study viewport is 1600 × 900. Exact dimensions and responsive rules are not final.
-- The proposed keyboard navigates spaces, tabs and agents; the assignment of black keys remains to be defined.
-- The color palette is provisional and needs comparison against the actual Jupiter-8.
-- Agent history could be bounded; the user-facing model of historical data must remain truthful.
-- Functions for LFO, HPF, VCA and ENV controls must be meaningful rather than arbitrary.
-
-## Open questions
-
-1. What exactly should the keyboard's white and black keys select, and how are modes or banks indicated?
-2. Which events make an arpeggiator genuinely useful without overstating what can be observed?
-3. What belongs in the persistent Studio rail, and what is intentionally Performance-only?
-4. How does the instrument remain usable on smaller displays and at high zoom?
-5. Which meaningful functions should occupy the original LFO, HPF, VCA and ENV sections?
-6. Should sound feedback be part of the experience at all? Not required.
+- White keys select tabs, spaces or filtered voices. Black keys navigate and operate on the workspace. The second group of eight white keys is Performance-only.
+- The arpeggiator remembers up to eight observed status changes, not a complete log. New or returning agents establish a baseline.
+- Studio prioritizes terminal space. It keeps mode and panel controls, compact keys and as much context as fits. The full deck and event rail belong to Performance.
+- The 1600 × 900 study is a reference, not a minimum. Below 1000 logical pixels the voice bank becomes a dialog. Temporary folds must not replace a person's panel preferences.
+- LFO controls the observation window, HPF moves pane focus, VCA adjusts panel widths and ENV reports live totals and context. [The recipe](../RECIPE.md) describes the exact mappings.
+- Feedback is visual and static. No sound is needed.
 
 ## Not part of the target
 
