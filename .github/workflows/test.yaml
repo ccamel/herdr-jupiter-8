@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   test:
+    env:
+      HERDR_VERSION: "0.1.21"
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +37,7 @@ jobs:
           TARGET: ${{ matrix.target }}
           SHA256: ${{ matrix.sha256 }}
         run: |
-          curl -fsSL "https://releases.herdr.dev/app/0.1.21/herdr-app-$TARGET.tar.gz" -o app.tar.gz
+          curl -fsSL "https://releases.herdr.dev/app/$HERDR_VERSION/herdr-app-$TARGET.tar.gz" -o app.tar.gz
           echo "$SHA256  app.tar.gz" | sha256sum --check
           tar -xzf app.tar.gz
           ./herdr-app/herdr-app check mods/jupiter-8-panel
