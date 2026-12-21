@@ -23,8 +23,12 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa  # v23
       - run: nix develop .#ci --command just check
 
+  test:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/test.yaml
+
   prepare:
-    needs: check
+    needs: [check, test]
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     permissions:

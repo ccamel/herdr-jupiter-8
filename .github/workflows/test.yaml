@@ -1,0 +1,42 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+            sha256: bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35
+          - os: windows-2025
+            target: windows-x86_64
+            sha256: f3aa46d831b820315c5df0a07be39cbe7e88adbc0c5fbd648ab3c357806621f1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --test tests/model.test.mjs
+      - name: Check both mods with Herdr
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          curl -fsSL "https://releases.herdr.dev/app/0.1.21/herdr-app-$TARGET.tar.gz" -o app.tar.gz
+          echo "$SHA256  app.tar.gz" | sha256sum --check
+          tar -xzf app.tar.gz
+          ./herdr-app/herdr-app check mods/jupiter-8-panel
+          ./herdr-app/herdr-app check mods/jupiter-8-tabs
