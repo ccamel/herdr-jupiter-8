@@ -33,14 +33,6 @@ The same live terminal, with the deck folded down. Switch back with **Perform**,
 
 ![Studio in Herdr: expanded agent list with pins and a helper, condensed rails and more terminal rows](studio.png)
 
-## Checks
-
-Use `nix develop` or `direnv allow`. `just check` runs the linters; `just test-model` runs the behavioral tests without a desktop. `just test` also loads both mods with the installed `herdr-app`. CI runs the model and mod checks on Linux and Windows before publishing.
-
-On a Mac or Linux desktop with `herdr-app` and `hc` on PATH, run `just test-herdr` to open a temporary window with its own core. Start with room for a 1360 × 900 window. Pass an empty directory as an argument to keep screenshots for visual review. This exercises the real layout, not the [design study](design/README.md).
-
-When updating the Herdr version in `.github/workflows/test.yaml`, refresh the [archive checksums](https://releases.herdr.dev/app/latest.json) and compare the shipped `sheet-side` and `sheet-tabs` changes against the adapted sidebar and tabs. Recheck sorting, helpers, worktrees, tab dragging, menus and keyboard navigation in a live window.
-
 ## License
 
 [Apache License 2.0](LICENSE).
