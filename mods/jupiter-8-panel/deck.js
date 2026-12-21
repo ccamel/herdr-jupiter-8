@@ -36,11 +36,12 @@ function mast(m, width) {
   const w = window();
   const pad = w?.platform === 'macos' && !w.fullscreen ? 82 / settings().zoom : 16;
   const compact = width < 900, selected = m.active;
-  const switches = row().flex_none().gap(3).w(compact ? 244 : 319)
+  const tiny = width < 300 + (m.studio ? pad : 20);
+  const switches = row().flex_none().gap(3).w(tiny ? 168 : compact ? 244 : 319)
     .child(cap('spaces-panel', compact ? 'SPC' : 'SPACES', m.toggleSpaces, 'cream', !m.sidebar?.hidden, 'Show or hide spaces', 26))
     .child(cap('voice-panel', compact ? 'VOX' : 'VOICES', m.toggleVoices, 'cyan', !m.voiceNode?.hidden, 'Show or hide Voice Assign', 26))
-    .child(cap('fold', m.folded ? 'RESTORE' : 'FOLD', m.fold, 'yellow', Boolean(m.folded), 'Fold or restore side panels and keys', 26))
-    .child(cap('mode', m.studio ? 'PERFORM' : 'STUDIO', m.toggle, 'orange', false, m.studio ? 'Switch to Performance' : 'Switch to Studio', 26));
+    .child(cap('fold', m.folded ? (tiny ? 'BACK' : 'RESTORE') : 'FOLD', m.fold, 'yellow', Boolean(m.folded), 'Fold or restore side panels and keys', 26))
+    .child(cap('mode', tiny ? (m.studio ? 'PERF' : 'STU') : m.studio ? 'PERFORM' : 'STUDIO', m.toggle, 'orange', false, m.studio ? 'Switch to Performance' : 'Switch to Studio', 26));
   const brandWidth = m.studio ? 137 : compact ? 163 : 239;
   return row().relative().w_full().h(m.studio ? 40 : 76).flex_none().pl(m.studio ? pad : 20).pr(14).gap(12)
     .border_b(2).border_color(m.studio ? orange : '#bbbcb8')
@@ -113,7 +114,7 @@ function modules(m, view) {
       `PANE ${pane < 0 ? '—' : pane + 1}`)))
     .child(section('VCF', 'FILTER', 16, row().w_full().gap(4)
       .child(rotary('TYPE', dial(view, 'filter', 'Filter voices', filters.indexOf(m.filter), filters.length,
-        m.nextFilter, i => m.filterBy(filters[i])), `${m.filtered.length} / ${m.agents.length}`))
+        m.nextFilter, i => m.filterBy(filters[i])), `${m.voices.total} / ${m.agents.length}`))
       .child(v_flex().flex_1().min_w(0).gap(2).child(row().gap(2).children(filters.slice(0, 2).map(filter)))
         .child(row().gap(2).children(filters.slice(2, 4).map(filter))).child(row().child(filter('idle'))))))
     .child(section('VCA', 'OUT', 8, row().gap(3)
@@ -177,8 +178,8 @@ function rail(m, history) {
 
 export function deck(m, view) {
   const width = view.width ?? 1600;
-  return v_flex().size_full().bg('#111214').on_size_change(({width}, cx) => view.measure(width, cx))
-    .child(mast(m, width)).when(!m.studio, el => el.child(div().id('control-scroll').flex_1().min_h(0).w_full().overflow_x_scrollbar().mode('hover')
-      .child(v_flex().relative().flex_none().w_full().min_w(1280).h_full().child(wash('#161719', '#101011'))
+  return v_flex().id('deck').size_full().bg('#111214').on_size_change(({width}, cx) => view.measure(width, cx))
+    .child(mast(m, width)).when(!m.studio, el => el.child(div().id('control-scroll').flex_1().min_h(0).w_full().overflow_scrollbar().mode('hover')
+      .child(v_flex().relative().flex_none().w_full().min_w(1280).min_h(213).h_full().child(wash('#161719', '#101011'))
         .child(wash('#ffffff05', '#ffffff0b', 100, brushing)).child(modules(m, view)).child(rail(m, view.history)))));
 }

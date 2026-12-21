@@ -10,6 +10,12 @@ const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").repla
 const TAB_HEIGHT = 35;
 const LIGHT_INK = "#e8e5d9";
 const SLOT = "#080909";
+const FOCUS = "#88ecff";
+const focusFill = s => s.bg(FOCUS).text_color(SLOT);
+
+function buttonControl(id, label) {
+  return Button.new(id).tab_index(0).accessibility_label(label).cursor_pointer().focus(focusFill);
+}
 
 // A tab Herdr named (unnamed, or after its program) follows its agent's live
 // title, as the agents list does; a name the person gave stays.
@@ -163,6 +169,9 @@ export default class Tabs extends View {
   // restores a panel from the tab row's own store.
   syncPanel(space, panel, body, enabled, cx) {
     if (!space || !panel) return;
+    // Fold temporarily hides the panel. Don't save that as a preference or
+    // open another space's panel until Restore has put the layout back.
+    if (shared("jupiter8.folded")) return;
     const now = shownPanel(panel, body);
     const stored = savedPanels()[space.id];
     if (space.id !== this.space) {
@@ -188,15 +197,18 @@ export default class Tabs extends View {
     const allPanes = panes();
     const tabs = (spaces().find(s => s.active)?.tabs ?? []).filter(tab => this.menu.ids.includes(tab.id));
     const pick = tab => { close(); run("tab.select", { id: tab.id }); };
-    return v_flex().id("hidden-tabs").track_focus(this.menu.focus).w_full().min_h(0).p(5).bg(t.popover).text_size(12.8)
+    this.menu.at = Math.min(this.menu.at, Math.max(0, tabs.length - 1));
+    return v_flex().id("hidden-tabs").role("list_box").accessibility_label("Hidden tabs")
+      .track_focus(this.menu.focus).w_full().min_h(0).p(5).bg(t.popover).text_size(12.8)
       .when(tabs.length > 9, el => el.h(300).overflow_y_scrollbar().mode("hover").track_scroll(this.menu.scroll))
       .on_key_down((e, cx) => {
-        if (e.key === "escape") close();
-        else if ((e.key === "up" || e.key === "down") && tabs.length) {
-          this.menu.at = (this.menu.at + (e.key === "down" ? 1 : tabs.length - 1)) % tabs.length;
+        const key = e.keystroke;
+        if (key === "escape") close();
+        else if ((key === "up" || key === "down") && tabs.length) {
+          this.menu.at = (this.menu.at + (key === "down" ? 1 : tabs.length - 1)) % tabs.length;
           if (tabs.length > 9) this.menu.scroll.scroll_to_item(this.menu.at);
         }
-        else if (e.key === "enter") { if (tabs[this.menu.at]) pick(tabs[this.menu.at]); }
+        else if (key === "enter" || key === "space") { if (tabs[this.menu.at]) pick(tabs[this.menu.at]); }
         else return;
         cx.stop_propagation();
         cx.notify();
@@ -204,11 +216,15 @@ export default class Tabs extends View {
       .children(tabs.map((tab, i) => {
         const lead = allPanes.find(p => p.tab === tab.id && p.program?.agent) ?? allPanes.find(p => p.tab === tab.id);
         const program = lead?.program;
-        return h_flex().id(`hidden-tab-${tab.id}`).h(31).px(8).gap(9).rounded(7).items_center().flex_none()
-          .text_color(t.foreground).when(i === this.menu.at, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).cursor_pointer()
+        const name = label(tab, lead);
+        return h_flex().id(`hidden-tab-${tab.id}`).h(31).px(7).gap(9).rounded(7).items_center().flex_none()
+          .role("list_box_option").accessibility_label(name).aria_selected(tab.active).set_position(i + 1, tabs.length)
+          .border_1().border_color("#00000000").text_color(t.foreground)
+          .when(i === this.menu.at, el => el.aria_active_descendant().bg(t.selected).border_color(FOCUS))
+          .hover(s => s.bg(t.hover)).cursor_pointer()
           .on_click(() => pick(tab))
           .child(div().size(14).flex_none().when(Boolean(program?.icon), el => el.child(program.tint ? svg(program.icon).size(14).text_color(t.muted) : image(program.icon).size(14))))
-          .child(div().flex_1().min_w(0).truncate().child(label(tab, lead)))
+          .child(div().flex_1().min_w(0).truncate().child(name))
           .when(tab.status && (tab.status !== "idle" || program?.agent), el => el.child(statusMark(t, tab.status)));
       }));
   }
@@ -226,10 +242,9 @@ export default class Tabs extends View {
           .child(globalThis.window.paint_path(face, Background.linear_gradient(180, "#2c2d2e", "#121213")).absolute().top(0).left(0).size_full())
           .when(wide, el => el.child(div().px(5).py(2).bg("#ff792f").rounded(2).text_color(SLOT).text_size(10).font_black().child("VCO-1"))
             .child(div().flex_1().min_w(0).truncate().text_size(14).font_extrabold().child("SPACES")))
-          .child(Button.new("sidebar-toggle").size(25).flex_none().flex().items_center().justify_center().rounded(3)
-            .bg(SLOT).border_1().border_color("#737476").cursor_pointer()
-            .hover(s => s.border_color(LIGHT_INK)).focus(s => s.border_color("#88ecff")).active(s => s.bg(t.selected))
-            .accessibility_label(label).tooltip(label)
+          .child(buttonControl("sidebar-toggle", label).size(25).flex_none().flex().items_center().justify_center().rounded(3)
+            .bg(SLOT).border_1().border_color("#737476")
+            .hover(s => s.border_color(LIGHT_INK)).active(s => s.bg(t.selected)).tooltip(label)
             .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(toggleSidebar)
             .child(svg("mods/workspace-chrome/sidebar.svg").size(15))));
     }
@@ -269,9 +284,9 @@ export default class Tabs extends View {
     const narrowTab = tabWidth < 145;
 
     const stop = (_e, cx) => cx.stop_propagation();
-    const button = (id, icon, label, action, round = false, size = round ? 22 : 28) => div().id(id).size(size).flex_none().flex().items_center().justify_center()
+    const button = (id, icon, label, action, round = false, size = round ? 22 : 28) => buttonControl(id, label).size(size).flex_none().flex().items_center().justify_center()
       .rounded(round ? size / 2 : 6).when(round, el => el.bg(t.raised)).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
-      .accessibility_label(label).tooltip(label).on_mouse_down("left", stop).on_click(action).child(icon);
+      .tooltip(label).on_mouse_down("left", stop).on_click(action).child(icon);
 
     const item = (c, i) => {
       const lead = allPanes.find(p => p.tab === c.id && p.program?.agent) ?? allPanes.find(p => p.tab === c.id);
@@ -279,10 +294,24 @@ export default class Tabs extends View {
       const name = label(c, lead);
       const ink = LIGHT_INK;
       const squeeze = c.active && narrowTab;
+      const menu = () => openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } });
+      const close = (_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); };
+      // The overflow menus cover clipped tabs; don't leave invisible stops in the strip.
+      const visible = visibleIds.has(c.id);
       const tab = h_flex().id(`tab-${c.id}`).h(32).px(squeeze ? 4 : 12).gap(squeeze ? 4 : 7)
         .items_center().flex_none().text_size(12).border_1().border_color(c.active ? "#e65a18" : "#505256")
         .bg(c.active ? "#0b0c10" : "#25262a").text_color(ink).cursor_pointer().hover(s => s.border_color(LIGHT_INK))
-        .active(s => s.bg("#38393b"))
+        .active(s => s.bg("#38393b")).focus(s => s.border_color(FOCUS))
+        .role("tab").accessibility_label(name).aria_selected(c.active).set_position(i + 1, shown.length)
+        .when(visible, el => el.tab_index(0))
+        .on_key_down((e, cx) => {
+          const key = e.keystroke;
+          if (key === "enter" || key === "space") run("tab.select", { id: c.id });
+          else if (key === "menu" || key === "shift-f10") menu();
+          else if (key === "f2") run("tab.rename", { id: c.id });
+          else return;
+          cx.stop_propagation();
+        })
         .when(c.active, el => el.font_semibold()
           .when(Number.isFinite(tabWidth), tab => tab.max_w(Math.max(0, tabWidth - 4)).tooltip(name)))
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pressed = c.id; if (e.click_count === 2) run("tab.rename", { id: c.id }); })
@@ -291,15 +320,17 @@ export default class Tabs extends View {
           if (from && from !== c.id && shown.some(tab => tab.id === from)) run("tab.move", { id: from, index: i + 1 });
           else run("tab.select", { id: c.id });
         })
-        .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
+        .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); menu(); })
         .when(Boolean(program?.icon), el => el.child(div().flex_none().opacity(c.active ? 1 : 0.6)
           .child(program.tint ? svg(program.icon).size(14).text_color(ink) : image(program.icon).size(14))))
         .child(div().min_w(0).max_w(170).truncate().child(name))
         .when(!squeeze && Boolean(c.zoomed), el => el.child(svg("mods/pane/unzoom.svg").size(12).flex_none().text_color(ink)))
         .when(!squeeze && c.status && (c.status !== "idle" || program?.agent), el => el.child(statusMark(t, c.status)))
         .when(c.active && !squeeze, el => el.child(div().id(`close-${c.id}`).flex_none().text_color(ink).opacity(0.75).hover(s => s.opacity(1))
-          .accessibility_label("Close tab").tooltip("Close tab")
-          .on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); }).child(svg("mods/pane/close.svg").size(12))));
+          .role("button").accessibility_label(`Close tab: ${name}`).tooltip("Close tab")
+          .when(visible, el => el.tab_index(0)).focus(s => focusFill(s).opacity(1))
+          .on_key_down((e, cx) => { if (e.keystroke === "enter" || e.keystroke === "space") close(e, cx); })
+          .on_mouse_down("left", stop).on_click(close).child(svg("mods/pane/close.svg").size(12))));
       return h_flex().id(`tab-slot-${c.id}`).relative().h(TAB_HEIGHT).items_start().pt(2).pr(4).flex_none()
         // A rename or status dot on this or an earlier tab can push the active one out.
         .on_size_change((size, cx) => {
@@ -311,21 +342,22 @@ export default class Tabs extends View {
         .when(c.active, el => el.child(div().absolute().h(2).top(2).left(0).right(4).bg("#f4762c")));
     };
     this.shown = shown;
-    const ids = new Set(shown.map(tab => tab.id));
-    for (const id of this.widths.keys()) if (!ids.has(id)) this.widths.delete(id);
+    const visibleIds = new Set(shown.map(tab => tab.id));
+    for (const id of this.widths.keys()) if (!visibleIds.has(id)) this.widths.delete(id);
     if (!shown.length) {
       this.measuring?.cancel();
       this.measuring = null;
       this.edges = { left: [], right: [] };
     }
-    const shape = `${[...ids]}|${selected}|${this.rowWidth}`;
+    const shape = `${[...visibleIds]}|${selected}|${rowWidth}`;
     if (shape !== this.shape) { this.shape = shape; this.measure(cx); }
-    const hiddenLeft = this.edges.left.filter(id => ids.has(id)), hiddenRight = this.edges.right.filter(id => ids.has(id));
+    const hiddenLeft = this.edges.left.filter(id => visibleIds.delete(id));
+    const hiddenRight = this.edges.right.filter(id => visibleIds.delete(id));
     // How many tabs are off that side; a click lists them.
     const more = (side, hidden) => div().h(TAB_HEIGHT).self_end().flex_none().flex().items_center().when(side === "left", el => el.mr(4)).when(side === "right", el => el.ml(4).mr(6))
-      .child(h_flex().id(`more-${side}`).h(22).px(7).items_center().rounded(11).text_size(11.5).font_medium()
+      .child(buttonControl(`more-${side}`, `${hidden.length} more tabs on the ${side}`).flex().h(22).px(7).items_center().rounded(11).text_size(11.5).font_medium()
         .bg(t.raised).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
-        .accessibility_label(`${hidden.length} more tabs`).tooltip(`${hidden.length} more`)
+        .tooltip(`${hidden.length} more`)
         .on_mouse_down("left", stop).on_click(() => openOverlay({ mod: "jupiter-8-tabs", kind: "popup", width: 220,
           height: Math.min(310, hidden.length * 31 + 10), props: { hidden } }))
         .child(side === "left" ? `‹ ${hidden.length}` : `${hidden.length} ›`));
@@ -336,8 +368,8 @@ export default class Tabs extends View {
     this.syncPanel(space, panel, body, enabled, cx);
     const panelButton = (id, label, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
-      return h_flex().id(`panel-${id}`).h(28).px(9).gap(6).flex_none().items_center().rounded(7)
-        .accessibility_label(label).when(!panelLabels, el => el.tooltip(label))
+      return buttonControl(`panel-${id}`, label).flex().h(28).px(9).gap(6).flex_none().items_center().rounded(7)
+        .selected(Boolean(on)).when(!panelLabels, el => el.tooltip(label))
         .text_size(12.5).when(on, el => el.bg(t.selected)).text_color(on ? t.foreground : t.muted)
         .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
         .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
@@ -354,13 +386,13 @@ export default class Tabs extends View {
       .on_mouse_up("left", () => { this.pressed = null; })
       .on_scroll_wheel((e, cx) => { this.wheel(e); this.measure(cx); })
       .when(Boolean(sidebar?.hidden), el => el.child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
-        .child(Button.new("restore-sidebar").size(28).flex_none().flex().items_center().justify_center().rounded(6)
-          .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).focus(s => s.bg(t.selected))
-          .accessibility_label("Show sidebar").tooltip("Show sidebar").on_mouse_down("left", stop)
+        .child(buttonControl("restore-sidebar", "Show sidebar").size(28).flex_none().flex().items_center().justify_center().rounded(6)
+          .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .tooltip("Show sidebar").on_mouse_down("left", stop)
           .on_click(toggleSidebar).child(svg("mods/workspace-chrome/sidebar.svg").size(15)))))
       .when(hiddenLeft.length > 0, el => el.child(more("left", hiddenLeft)))
       .child(div().relative().flex_initial().min_w(0).h_full()
-        .child(h_flex().id("tab-scroll").h_full().items_end().overflow_x_scroll().track_scroll(this.scroll)
+        .child(h_flex().id("tab-scroll").role("tab_list").accessibility_label("Tabs").h_full().items_end().overflow_x_scroll().track_scroll(this.scroll)
           .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } this.measure(cx); })
           .children(shown.map(item)))
         .when(hiddenLeft.length > 0, el => el.child(fade("left")))

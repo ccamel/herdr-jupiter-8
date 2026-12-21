@@ -23,11 +23,11 @@ export function wash(top, bottom, angle = 180, path = rect) {
 
 export function control(el, id, label, action) {
   el.id(id).accessibility_label(label).tooltip(label).on_mouse_down('left', stop);
-  if (!action) return el.opacity(0.43);
+  if (!action) return el.opacity(0.62);
   return el.role('button').tab_index(0).cursor_pointer()
-    .hover(s => s.border_color(print)).focus(s => s.border_color('#88ecff')).active(s => s.opacity(0.73))
+    .hover(s => s.border_color(print)).focus(s => s.border_color('#88ecff').bg('#125568')).active(s => s.opacity(0.73))
     .on_click(action).on_key_down((e, cx) => {
-      if (e.key !== 'enter' && e.key !== 'space') return;
+      if (e.keystroke !== 'enter' && e.keystroke !== 'space') return;
       cx.stop_propagation();
       action(e, cx);
     });
@@ -78,12 +78,14 @@ export function fader(view, id, name, value, min, max, update, disabled, unit = 
     if (px !== view.drag.value) { view.drag.value = px; update(px); cx.notify(); }
   };
   const track = div().id(id).relative().w(38).h(67).flex_none().border_1().border_color('#00000000')
-    .accessibility_label(`${name}: ${readout}`).tooltip(`${name}: ${readout}`)
-    .when(!disabled, el => el.cursor_ns_resize().tab_index(0).focus(s => s.border_color('#88ecff')).hover(s => s.border_color(line))
+    .accessibility_label(`${name}: ${readout}`).tooltip(disabled ? `${name}: ${readout}` : `${name}: ${readout} · ↑ ↓ adjust · Home / End limits`)
+    .when(!disabled, el => el.role('slider').cursor_ns_resize().tab_index(0).focus(s => s.border_color('#88ecff').bg('#125568')).hover(s => s.border_color(line))
       .on_key_down((e, cx) => {
-        if (e.key !== 'up' && e.key !== 'down') return;
+        const key = e.keystroke;
+        if (!['up', 'down', 'home', 'end'].includes(key)) return;
         cx.stop_propagation();
-        update(clamp(value + (e.key === 'up' ? 1 : -1) * (unit ? 8 : 1), min, max));
+        const step = unit ? 8 : 1;
+        update(key === 'home' ? min : key === 'end' ? max : clamp(value + (key === 'up' ? step : -step), min, max));
         cx.notify();
       })
       .on_mouse_down('left', (e, cx) => { stop(e, cx); view.drag = { id, value }; move(e, cx); cx.notify(); })
@@ -115,11 +117,11 @@ export function dial(view, id, label, index, count, action, choose) {
     .id(id).accessibility_label(label).tooltip(action ? `${label} · Click or drag vertically` : `${label} unavailable`)
     .when(!action, el => el.opacity(0.65).on_mouse_down('left', stop))
     .when(Boolean(action), el => el.cursor_ns_resize().tab_index(0).role('button')
-      .focus(s => s.border_color('#88ecff')).hover(s => s.border_color(line))
+      .focus(s => s.border_color('#88ecff').bg('#125568')).hover(s => s.border_color(line))
       .on_key_down((e, cx) => {
-        if (!['enter', 'space', 'up', 'down'].includes(e.key)) return;
+        if (!['enter', 'space', 'up', 'down'].includes(e.keystroke)) return;
         cx.stop_propagation();
-        if (e.key === 'down') choose((index + count - 1) % count);
+        if (e.keystroke === 'down') choose((index + count - 1) % count);
         else action();
       })
       .on_mouse_down('left', (e, cx) => {

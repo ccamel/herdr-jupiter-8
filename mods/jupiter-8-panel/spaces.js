@@ -545,6 +545,11 @@ export class SpaceList {
     return railCell(control(row().relative().w(RAIL_CELL).h(28).rounded(3).border_1()
       .border_color(w.active ? orange : "#535456").justify_center(), `space-${w.id}`, hint,
       () => run("space.select", { id: w.id }))
+      .on_key_down((e, cx) => {
+        if (e.key !== "menu" && e.key !== "f10") return;
+        cx.stop_propagation();
+        this.menu(w);
+      })
       .on_mouse_down("right", () => this.menu(w))
       .child(wash(w.active ? "#4a3524" : "#303133", "#111214"))
       .child(lettersOn() ? letterMark(w.name, fill, 18, 11)

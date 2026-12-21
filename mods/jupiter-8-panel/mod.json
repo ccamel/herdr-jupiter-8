@@ -40,6 +40,8 @@
     { "title": "Jupiter-8: Wider sidebar", "command": "jupiter-8-panel.wider" },
     { "title": "Jupiter-8: Narrower sidebar", "command": "jupiter-8-panel.narrower" },
     { "title": "Jupiter-8: Wider voice panel", "command": "jupiter-8-panel.expand" },
-    { "title": "Jupiter-8: Narrower voice panel", "command": "jupiter-8-panel.shrink" }
+    { "title": "Jupiter-8: Narrower voice panel", "command": "jupiter-8-panel.shrink" },
+    { "title": "Jupiter-8: Wider Files / Changes panel", "command": "jupiter-8-panel.panel-wider" },
+    { "title": "Jupiter-8: Narrower Files / Changes panel", "command": "jupiter-8-panel.panel-narrower" }
   ]
 }

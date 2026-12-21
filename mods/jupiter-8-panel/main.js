@@ -1,14 +1,15 @@
 import { View } from 'gpui-kit';
 import { agents, checking, layout, nextCommand, openOverlay, panes, props, run, settings, setShared, shared, spaces, window } from 'herdr';
-import { bank, clamp, filters, modes, Observations } from './model.js';
+import { bank, clamp, filters, instrumentSize, modes, Observations, voiceVisibility } from './model.js';
 import { deck } from './deck.js';
 import { keyboard, voices } from './navigation.js';
 import { Sidebar, MachineMenu, openMachines, toggleRoster } from './sidebar.js';
 
 const resize = (id, px) => run('layout.resize', { id, px });
-const sizeInstrument = studio => {
-  resize('jupiter-controls', studio ? 40 : 296);
-  resize('keybed', studio ? 36 : 166);
+const sizeInstrument = (root, studio) => {
+  const { deck, keys } = instrumentSize(globalThis.window.viewport_size().height / settings().zoom, studio);
+  if (child(root, 'jupiter-controls').size.px !== deck) resize('jupiter-controls', deck);
+  if (child(root, 'keybed').size.px !== keys) resize('keybed', keys);
 };
 const select = (mode, item) => {
   if (mode === 'voices') run('agent.focus', { terminal: item.address });
@@ -29,11 +30,9 @@ function model(view) {
   const tabs = space?.tabs ?? [], tab = tabs.find(t => t.active);
   const list = agents(), active = list.find(a => a.focused);
   const filter = read('filter') ?? 'all', mode = read('mode') ?? 'tabs';
-  const filtered = filter === 'all' ? list : list.filter(a => a.status === filter);
-  const voiceBank = bank(filtered, read('voices'));
-  const targets = mode === 'voices' ? filtered : mode === 'spaces' ? allSpaces : tabs;
-  const keys = mode === 'voices' ? voiceBank : bank(targets, read(mode));
-  const keyTargets = keys.index + 1 === keys.count ? keys.page : targets.slice(keys.index * 8, keys.index * 8 + 16);
+  const voiceBank = bank(list, read('voices'), filter);
+  const keys = mode === 'voices' ? voiceBank : bank(mode === 'spaces' ? allSpaces : tabs, read(mode));
+  const keyTargets = keys.keys(studio);
   const browse = (kind, index) => save(kind, (kind === 'voices' ? voiceBank : keys).at(index));
   const filterBy = status => { save('voices', null); save('filter', status); };
   const keyMode = name => save('mode', name);
@@ -42,12 +41,12 @@ function model(view) {
   const fold = () => {
     if (folded) {
       for (const id of folded) {
-        if (id === 'voice-assign' && view.width < 1000) view.autoFolded = true;
-        else run('layout.show', {id});
+        if (id !== 'voice-assign') run('layout.show', {id});
       }
-      if (view.autoFolded && view.width >= 1000) {
-        run('layout.show', {id: 'voice-assign'});
-        view.autoFolded = false;
+      if (folded.includes('voice-assign') || read('autoFolded')) {
+        const narrow = view.width < 1000;
+        save('autoFolded', narrow);
+        if (!narrow) run('layout.show', {id: 'voice-assign'});
       }
       save('folded', null);
     } else {
@@ -60,7 +59,7 @@ function model(view) {
     view.drag = null;
     view.turn = null;
     if (folded) fold();
-    sizeInstrument(!studio);
+    sizeInstrument(root, !studio);
   };
   const toggleSpaces = () => run('layout.toggle', {id: 'sidebar'});
   const toggleVoices = () => {
@@ -70,10 +69,8 @@ function model(view) {
   };
   const currentPanes = view.part !== 'voices' ? panes().filter(p => p.tab === tab?.id) : [];
   const move = direction => {
-    if (!filtered.length || (filtered.length === 1 && filtered[0].focused)) return null;
-    const i = filtered.indexOf(active);
-    const index = i < 0 ? (direction > 0 ? 0 : filtered.length - 1) : (i + direction + filtered.length) % filtered.length;
-    return () => select('voices', filtered[index]);
+    const target = voiceBank.neighbor(direction);
+    return target && (() => select('voices', target));
   };
   const counts = {working: 0, blocked: 0, done: 0, idle: 0};
   for (const agent of list) counts[agent.status]++;
@@ -82,7 +79,7 @@ function model(view) {
     h.cursor = clamp(h.cursor + delta, 0, Math.max(0, h.visible().length - 1));
     cx.notify();
   };
-  return { space, spaces: allSpaces, tabs, tab, panes: currentPanes, agents: list, filtered, active, counts,
+  return { root, shortKeys: keybed?.size?.px === 36, space, spaces: allSpaces, tabs, tab, panes: currentPanes, agents: list, active, counts,
     studio, voiceNode, sidebar, panel, voices: voiceBank, keys, keyTargets, mode, filter, browse, select, keyMode,
     toggle, toggleVoices, toggleSpaces, fold, folded,
     filterBy, nextFilter: () => filterBy(cycle(filters, filter)), resize, older: step(-1), newer: step(1),
@@ -97,6 +94,10 @@ export default class JupiterPanel extends View {
     this.part = props()?.part ?? 'deck';
     if (this.part === 'sidebar') this.sidebar = new Sidebar(cx);
     if (this.part === 'machines') this.menu = new MachineMenu(cx);
+    if (this.part === 'voices' && props().overlay) {
+      this.voiceFocus = cx.focus_handle();
+      this.voiceFocus.focus();
+    }
     if (this.part !== 'deck') return;
     this.history = new Observations();
     if (checking()) return;
@@ -139,30 +140,26 @@ export default class JupiterPanel extends View {
       if (n >= 0 && n < m.voices.count) m.browse('voices', n);
     } else if (command === 'shorter' || command === 'longer') {
       this.history.resize(this.history.limit + (command === 'longer' ? 1 : -1));
-    } else if (command === 'wider' || command === 'narrower' || command === 'expand' || command === 'shrink') {
-      const side = command === 'wider' || command === 'narrower';
-      const node = side ? m.sidebar : m.voiceNode;
-      if (!node || node.hidden || node.size.px < 160) return;
-      const delta = command === 'wider' || command === 'expand' ? 16 : -16;
-      resize(node.id, clamp(node.size.px + delta, side ? 160 : 246, side ? 480 : 400));
+    } else {
+      const adjust = (node, delta) => {
+        if (!node || node.hidden || node.size.px < 160) return;
+        resize(node.id, clamp(node.size.px + delta, Math.max(160, node.min), node.max));
+      };
+      if (command === 'wider' || command === 'narrower') adjust(m.sidebar, command === 'wider' ? 16 : -16);
+      if (command === 'expand' || command === 'shrink') adjust(m.voiceNode, command === 'expand' ? 16 : -16);
+      if (command === 'panel-wider' || command === 'panel-narrower') adjust(m.panel, command === 'panel-wider' ? 16 : -16);
     }
   }
 
   measure(px, cx) {
     const width = px / settings().zoom;
     if (width === this.width) return;
-    const compact = width < 1000;
     const root = layout();
-    const height = child(root, 'jupiter-controls')?.size?.px;
-    // Upgrade persisted sizes from the previous instrument without switching modes.
-    if (this.width === undefined && (height === 258 || height === 54)) sizeInstrument(height === 54);
     const node = child(child(root, 'workspace'), 'voice-assign');
-    if (node && compact && !node.hidden) {
-      this.autoFolded = true;
-      run('layout.hide', {id: node.id});
-    } else if (node && !compact && this.autoFolded && !read('folded')) {
-      this.autoFolded = false;
-      run('layout.show', {id: node.id});
+    const action = node && voiceVisibility(width, node.hidden, read('autoFolded'), read('folded'));
+    if (action) {
+      save('autoFolded', action === 'hide');
+      run(`layout.${action}`, {id: node.id});
     }
     this.width = width;
     cx.notify();
@@ -181,6 +178,7 @@ export default class JupiterPanel extends View {
     this.history.observe(m.agents);
     // Forget a manual page when the focus it was relative to moves or leaves.
     if (!checking()) {
+      sizeInstrument(m.root, m.studio);
       if (read('voices') && !m.voices.manual) save('voices', null);
       if (m.mode !== 'voices' && read(m.mode) && !m.keys.manual) save(m.mode, null);
     }
