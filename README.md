@@ -7,11 +7,19 @@
 
 A native [Herdr](https://herdr.dev/) layout inspired by the Roland Jupiter-8. Navigate spaces, tabs and live agents with the keyboard, browse eight voices per bank and inspect recent status changes. No sound or animated demo data. A fan homage, unaffiliated with Roland.
 
-## Install
+## Install or update
 
-Find **Jupiter-8** by **ccamel** in the [Herdr Gallery](https://herdr.dev/gallery/) for the current installation instructions.
+**First install:** Find **Jupiter-8** by **ccamel** in the [Herdr Gallery](https://herdr.dev/gallery/). Copy the install prompt and paste it into your agent in Herdr. Your agent adds Jupiter-8 alongside your existing layouts. Select it in **Settings → Look**.
 
-**Updating from an earlier revision?** Back up your Jupiter-8 files first, especially if you customized them. Replace `layouts/jupiter-8.json`, `layouts/jupiter-8.svg` and both `mods/jupiter-8-*` folders together from the same [release](https://github.com/ccamel/herdr-jupiter-8/releases/latest). Leave Herdr's settings, keys and saved layout state in place. Select **Settings → Look → Jupiter-8**.
+**Already installed?** Paste this into your agent:
+
+```text
+Update Jupiter-8 from the latest release of https://github.com/ccamel/herdr-jupiter-8.
+Read Herdr's local AGENTS.md and review the release files first. Back up my
+Jupiter-8 layout and both mods. Ask before overwriting any customizations.
+Update the layout, its preview and both mods together. Keep my settings,
+key bindings and saved layout state intact. Check both mods with herdr-app.
+```
 
 [Layout recipe](RECIPE.md)
 
